@@ -13,5 +13,5 @@
         "allowImportingTsExtensions": true,
         "noFallthroughCasesInSwitch": true
     },
-    "include": ["resources/js/simulador/**/*.ts", "vite.config.ts", "vite.offline.config.ts", "vitest.config.ts"]
+    "include": ["resources/js/simulador/**/*.ts", "tools/*.ts", "vite.config.ts", "vite.offline.config.ts", "vitest.config.ts"]
 }

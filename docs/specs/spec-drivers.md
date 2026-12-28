@@ -2,6 +2,10 @@
 
 > **Natureza.** Rascunho de 28/12/2026. Descreve como os números do simulador passam a vir de peças com fonte,
 > revisáveis uma a uma por especialistas. Ainda não é decisão: vira ADR quando a Julia ratificar.
+> **Andamento:** os drivers de referência e o V0cw derivado já estão em `resources/js/simulador/core/drivers/`, com
+> as regras do §3 testadas ([ADR-004](../adrs/ADR-004.md) §2). As candidatas do §5 viraram o catálogo de
+> subsídios ([`kb/subsidios/`](../kb/subsidios/)). Os nomes do contrato abaixo seguem como proposta; o código usa
+> os do catálogo.
 > **Contexto:** hoje cada cenário traz valores didáticos fixos de um adulto de ~70 kg, sem fonte número a número
 > ([ADR-002](../adrs/ADR-002.md) `D-09`, §3). **Onde mora:** `resources/js/simulador/core/`.
 > **Molde:** o catálogo de equações de referência do Ventra Insights, em que nenhum valor aparece sem fonte,

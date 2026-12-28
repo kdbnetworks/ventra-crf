@@ -72,8 +72,17 @@ que vai ser construído e **DT** é débito registrado. Antes de mexer no modelo
 [KB-002](docs/kb/KB-002-simulador.md) e a [ADR-002](docs/adrs/ADR-002.md): cada número do modelo tem teste, e mudar
 um deles pede ADR nova.
 
+## Autoria e créditos
+
+**Idealização e desenvolvimento:** Julia Rufino  
+**Formação acadêmica:** Graduanda em Biomedicina.
+
+Projeto independente desenvolvido com finalidade educativa e informativa na área da saúde.
+
+© 2026 Julia Rufino e KDB Networks. Código sob licença MIT.
+
 ## Licença
 
-MIT © 2026 KDB Networks ([LICENSE](LICENSE)). A página embute three.js e o kit do teardown (MIT) e as fontes
+MIT © 2026 Julia Rufino e KDB Networks ([LICENSE](LICENSE)). A página embute three.js e o kit do teardown (MIT) e as fontes
 JetBrains Mono e Inter (SIL OFL 1.1); o protótipo de anatomia usa modelos do BodyParts3D e do Human Reference Atlas
 (CC BY 4.0). Os avisos estão em [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) e no fim do próprio HTML.

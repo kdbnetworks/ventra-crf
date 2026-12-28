@@ -17,6 +17,10 @@
 | `D-24`–`D-29` | — | ADR-002 | livres; não usados |
 | `D-30`–`D-38` | A plataforma no padrão da casa | [ADR-003](adrs/ADR-003.md) | **ratificada 28/12/2026** |
 | `D-39`–`D-49` | — | ADR-003 | livres; não usados |
+| `D-50`–`D-55` | Os drivers entram pela referência | [ADR-004](adrs/ADR-004.md) | **proposta 28/12/2026**, a ratificar; `D-50`–`D-54` já no código, `D-55` depende da §4 |
+| `D-56`–`D-69` | — | ADR-004 | livres; não usados |
+| `D-70`–`D-75` | Duas portas, um repositório: Pages e crf.ventra.life; autoria e licença | [ADR-005](adrs/ADR-005.md) | **ratificada 28/12/2026** |
+| `D-76`–`D-89` | — | ADR-005 | livres; não usados |
 
 ## Revogadas
 

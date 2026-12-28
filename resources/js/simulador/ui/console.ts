@@ -60,6 +60,16 @@ interface Slider {
   val: HTMLElement;
 }
 
+/** A nota de autoria e créditos (ADR-005 D-75). O texto completo é o da seção «Autoria e créditos» do README. */
+export const CREDITOS = {
+  linha: 'IDEALIZAÇÃO E DESENVOLVIMENTO: JULIA RUFINO, GRADUANDA EM BIOMEDICINA',
+  nota:
+    'Idealização e desenvolvimento: Julia Rufino. Formação acadêmica: Graduanda em Biomedicina. ' +
+    'Projeto independente desenvolvido com finalidade educativa e informativa na área da saúde. ' +
+    '© 2026 Julia Rufino e KDB Networks. Código sob licença MIT.',
+  url: 'https://github.com/kdbnetworks/ventra-crf#autoria-e-créditos',
+};
+
 const CSS = `
 #app{font-family:Inter,system-ui,sans-serif;color:${C.ink};-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
 .ui{position:absolute;inset:0;pointer-events:none}
@@ -218,6 +228,8 @@ export function createConsole(app: HTMLElement) {
   // ------------------------------------------------------------ rodapé e notas de chão
   add(`<div class="sm" style="position:absolute;left:27px;top:882px;letter-spacing:2.2px">ESTUDO DIRIGIDO &nbsp;·&nbsp; MODELO PROCEDURAL &nbsp;·&nbsp; UMA ÚNICA ENTRADA: A PRESSÃO MUSCULAR</div>`);
   add(`<div class="sm" style="position:absolute;right:28px;top:882px;letter-spacing:2.2px">VALORES DIDÁTICOS · ADULTO ~70 KG <span style="color:${C.or}">//////</span></div>`);
+  // Autoria (ADR-005 D-75): centrada no vão entre os dois textos do rodapé; a nota completa está no README.
+  add(`<a class="sm" href="${CREDITOS.url}" target="_blank" rel="noopener" title="${CREDITOS.nota}" style="position:absolute;left:948px;top:882px;transform:translateX(-50%);pointer-events:auto;text-decoration:none;color:${C.mute}">${CREDITOS.linha}</a>`);
   const notes = add(`<div style="position:absolute;inset:0"></div>`);
   notes.innerHTML = `<div class="sm" style="position:absolute;left:367px;top:690px;line-height:16px;letter-spacing:2px">VISTA ANTERIOR<br>O PACIENTE OLHA PARA VOCÊ</div>
     <svg style="position:absolute;left:398px;top:162px" width="90" height="80"><path d="M0 80V0h80" fill="none" stroke="${C.or}" stroke-width="1" stroke-dasharray="3 3" opacity=".6"/></svg>

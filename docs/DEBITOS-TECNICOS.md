@@ -30,6 +30,11 @@
 | `DT-12` | O fps em tempo real nunca foi medido com o painel do navegador visível | só há custo por quadro sincronizado; a fluidez percebida numa apresentação não foi conferida | baixa | [KB-002 §2](kb/KB-002-simulador.md) |
 | `DT-13` | `tools/shot.mjs` precisa do Playwright, que não é dependência do projeto | a revisão por quadros não roda sem instalar o Playwright à parte | baixa | [ADR-003](adrs/ADR-003.md) |
 | `DT-14` | Não há o arquivo offline para baixar direto | quem quer o HTML para apresentar sem rede precisa salvar a página do Pages | baixa | [ADR-003](adrs/ADR-003.md) |
+| `DT-15` | O GLI 2021 não calcula: faltam as tabelas de spline do suplemento | a terceira equação de referência aparece na tela só como «não se aplica» | média | [ADR-004](adrs/ADR-004.md) |
+| `DT-16` | Equações a conferir no original (Ibáñez de segunda mão; duas correções inferidas na Tabela 1 da Lessa) | se a inferência estiver errada, o VR, o VRE ou a CI da Lessa e a CRF deitado saem errados | alta | [ADR-004](adrs/ADR-004.md) |
+| `DT-17` | A apneia após pré-oxigenação dura mais que na literatura (493 s hoje, 669 s com a referência, contra 364 s) | o tempo de apneia da tela não pode ser citado como valor de referência | alta | [ADR-004](adrs/ADR-004.md) |
+| `DT-18` | O `deploy/deploy.sh` não rodou no servidor, e o Node do servidor não foi conferido para o Vite 8 | o primeiro deploy pode parar no build dos assets | alta | [ADR-005](adrs/ADR-005.md) |
+| `DT-19` | Falta o link do Pages para crf.ventra.life e a nota de autoria no rodapé da aplicação | quem usa a página offline não descobre a versão com conta | média | [ADR-005](adrs/ADR-005.md) |
 
 A anatomia esquemática (costelas regulares demais, pulmões cilíndricos, diafragma como cúpula única) não tem
 linha própria: está decidida na [ADR-001](adrs/ADR-001.md), com o que falta em `DT-01` e `DT-02`.

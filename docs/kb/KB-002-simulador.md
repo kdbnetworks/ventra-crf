@@ -18,6 +18,7 @@ A estrutura de pastas abaixo é a da plataforma no padrão da casa (ADR-003). An
 | --- | --- |
 | `resources/js/simulador/core/lung.ts` | **O modelo.** Sem three.js. Um compartimento: `R·Q = Pmus + PEEP − Prs(V)`, `Prs = PL + Pcw`. CRF por bissecção de `Prs(V) = PEEP`. Cenários como parâmetros. Gases alveolares (balanço de massa, espaço morto 150 mL, reservatório de O₂ na Hb ~1 L, reservatório corporal de CO₂ ~40 L eq.). Capacidade de fechamento `CC = RV + 0,25 + 0,019·(idade−20) + CCadd`. Laplace e tensão com e sem surfactante. Controlador de esforço (`ampK`) que mantém o VT alvo. |
 | `resources/js/simulador/core/lung.test.ts` | Testes do modelo (Vitest), com os números de conferência da §2. |
+| `resources/js/simulador/core/drivers/` | **Os drivers** ([ADR-004](../adrs/ADR-004.md)). O catálogo de subsídios (`dados/crf-drivers-v0.2.json`), tipado; as equações de referência (Lessa, Neder, DALFUMAT, Ibáñez; o GLI aparece sem calcular) com faixa, R² e motivo quando não se aplicam; o V0cw derivado da CRF de referência. Testados, ainda fora da página. |
 | `resources/js/simulador/render/body.ts` | Geometria procedural: coluna, esterno, 10 pares de costelas (tubos), 2 pulmões torneados, cúpula do diafragma, árvore brônquica recursiva (7 gerações), ácino ampliado em `x = 1,6 m`. `update(state)` posiciona tudo. O material do pulmão acinzenta as bases fechadas pela altura. |
 | `resources/js/simulador/render/stage.ts` | Estúdio: fundo pêssego, chão com grelha, sombras VSM 4096, oclusão ambiente (GTAO, fora do chão), ambiente PMREM. Adaptado do `cessna-shared/stage.js` do teardown (MIT). |
 | `resources/js/simulador/ui/console.ts` | Painéis em 1600×900: estado e coluna de volumes, espirograma de 20 s, gases, cenários, controles (4 botões e 2 controles deslizantes), vistas, exibição, nota do cenário, curva P-V e mola dupla, rótulos com guias, cursor do tour. |
@@ -26,7 +27,9 @@ A estrutura de pastas abaixo é a da plataforma no padrão da casa (ADR-003). An
 | `resources/js/simulador/kit/` | As peças do kit do teardown que a página usa, trazidas para cá com a licença MIT: `warm.ts` (aquecimento dos shaders), o `rng` do `util.ts` e, em `base.css`, o trecho do `style.css` que a página usa. `fonts.ts` embute o subconjunto latino da JetBrains Mono e da Inter. |
 | `dist/offline/index.html` | A página única e offline, gerada por `npm run build:offline` (Vite, arquivo único). É o que o GitHub Pages publica, por um fluxo do GitHub Actions. |
 | `tools/shot.mjs` | Revisão por quadros: abre a página no Chrome via Playwright, executa passos e tira capturas (§3). |
-| `LICENSE`, `THIRD_PARTY_NOTICES.md` | MIT © 2026 KDB Networks; avisos do teardown, do three.js, das fontes e dos modelos anatômicos do protótipo. |
+| `deploy/deploy.sh` | O deploy em crf.ventra.life, no molde do Insights; pasta e dono do site vêm do ambiente ([ADR-005](../adrs/ADR-005.md)). Ainda não rodou no servidor. |
+| `tools/proposta-cenarios.ts` | A tabela de antes e depois da ADR-004 §3: cada cenário refeito a partir da referência. `node tools/proposta-cenarios.ts`. |
+| `LICENSE`, `THIRD_PARTY_NOTICES.md` | MIT © 2026 Julia Rufino e KDB Networks; avisos do teardown, do three.js, das fontes e dos modelos anatômicos do protótipo. |
 
 Na raiz fica a aplicação Laravel 13; a rota `/` serve o simulador pelo Vite.
 
