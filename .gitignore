@@ -1,5 +1,11 @@
 # dependências e saídas de build ou revisão
+/node_modules
 node_modules/
+/vendor
+/public/build
+/public/hot
+/public/storage
+/dist
 teardown-out/
 out/
 *.log
@@ -7,3 +13,24 @@ out/
 # protótipos: os arquivos baixados das fontes e as saídas brutas ficam fora do git (o script os refaz)
 spikes/*/fontes/
 spikes/*/saida/*-bruto.glb
+
+# Laravel
+.DS_Store
+.env
+.env.backup
+.env.production
+.phpactor.json
+.phpunit.result.cache
+/.fleet
+/.idea
+/.nova
+/.phpunit.cache
+/.vscode
+/.zed
+/auth.json
+/storage/*.key
+/storage/pail
+Homestead.json
+Homestead.yaml
+Thumbs.db
+spikes/*/saida/lung.js

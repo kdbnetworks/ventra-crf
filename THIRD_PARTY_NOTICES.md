@@ -1,11 +1,12 @@
 # Avisos de terceiros
 
-A página `reserva-funcional-respiratoria.html` embute código e fontes de terceiros. Os avisos de copyright e as
-licenças abaixo acompanham cada cópia dela: `tools/build.mjs` grava este arquivo no fim do HTML.
+A página offline do simulador (`npm run build:offline`, publicada no GitHub Pages) embute código e fontes de
+terceiros. Os avisos de copyright e as licenças abaixo acompanham cada cópia dela: o build (`vite.offline.config.ts`)
+grava a licença do projeto e este arquivo no fim do HTML.
 
 | Componente | Onde entra | Licença |
 | --- | --- | --- |
-| [teardown](https://github.com/elvarofficial/teardown) | `kit/warm.js`, `kit/util.js` e `kit/style.css` no HTML; `src/pulmao-live/stage.js` é adaptado do `cessna-shared/stage.js` dele | MIT |
+| [teardown](https://github.com/elvarofficial/teardown) | vendorizado em `resources/js/simulador/kit/` (`warm.ts`, o `rng` do `util.ts` e um trecho do `style.css` em `base.css`); `resources/js/simulador/render/stage.ts` é adaptado do `cessna-shared/stage.js` dele | MIT |
 | [three.js](https://github.com/mrdoob/three.js) 0.186.1 | motor 3D e pós-processamento (EffectComposer, GTAOPass) no HTML | MIT |
 | [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) (@fontsource 5.3.0) | fonte embutida em base64 | SIL OFL 1.1 |
 | [Inter](https://github.com/rsms/inter) (@fontsource-variable 5.3.0) | fonte embutida em base64 | SIL OFL 1.1 |

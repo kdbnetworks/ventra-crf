@@ -1,5 +1,8 @@
 // Revisão da página viva: abre o HTML no Chrome, deixa correr, carrega botões e tira frames.
-//   node shot.mjs <html> <out-prefix> [steps...]   step = "wait:2" | "press:dpoc" | "shot:name" | "set:peep=10"
+//   npm run build:offline && node tools/shot.mjs dist/offline/index.html out/rev [steps...]
+//   step = "wait:2" | "press:dpoc" | "shot:name" | "set:peep=10" | "sim:10" | "snap" | "tour"
+// Precisa do Playwright, que não é dependência do projeto: npm i --no-save playwright && npx playwright install chromium
+// (ou CHROMIUM=/caminho/do/chrome para usar um Chrome já instalado).
 import {chromium} from 'playwright';
 import path from 'node:path';
 import fs from 'node:fs';

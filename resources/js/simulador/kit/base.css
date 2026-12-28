@@ -1,0 +1,10 @@
+/* Vendorizado do kit do teardown (sims/kit/style.css, MIT, ver THIRD_PARTY_NOTICES.md): só as regras que o
+   simulador usa. O resto da aparência vem do console (ui/console.ts) e da página (app/live.ts). */
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; }
+#app {
+  position: fixed; inset: 0;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-variant-ligatures: none; -webkit-font-smoothing: antialiased;
+}
+#gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
