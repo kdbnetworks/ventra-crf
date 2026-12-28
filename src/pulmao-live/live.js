@@ -63,26 +63,46 @@ export const SCRIPT = [
   [40.0, {btn: 'lado'}],
   [40.8, {btn: 'gestante'}],
   [46.5, {btn: 'hero'}],
-  [47.2, {btn: 'dpoc'}],
-  [48.0, {btn: 'vidro'}],
-  [55.5, {btn: 'sdra'}],
-  [56.3, {btn: 'corte'}],
-  [59.0, {slider: 'peep', to: 10}],
-  [65.0, {slider: 'peep', to: 0}],
-  [65.8, {btn: 'corte'}],
-  [66.2, {btn: 'vidro'}],
-  [66.7, {btn: 'alveolo'}],
-  [69.0, {btn: 'surf'}],
-  [76.0, {btn: 'surf'}],
-  [78.0, {btn: 'hero'}],
-  [78.7, {btn: 'normal'}],
-  [79.5, {btn: 'preox'}],
-  [83.0, {btn: 'apneia'}],
-  [93.0, {btn: 'apneia'}],
-  [93.8, {btn: 'preox'}],
-  [95.0, {btn: 'orbit'}],
+  // atelectasia: o rótulo BASES mostra as fechadas e o shunt; PEEP 10 reabre tudo o que fecha (a SDRA, logo
+  // depois, com a mesma PEEP, fica com ~20 % fechado). A PEEP sobe cedo de propósito: assim a transição acaba
+  // no começo do 2º ciclo (RR 16, ciclos de 3,75 s a partir de 47,2), ele vale, e o VT real com PEEP 10
+  // aparece de ~54,7 s até a PEEP voltar a 0.
+  [47.2, {btn: 'atelectasia'}],
+  [47.9, {btn: 'labels'}],
+  [50.3, {slider: 'peep', to: 10}],
+  [57.8, {slider: 'peep', to: 0}],
+  [59.6, {btn: 'labels'}],
+  [60.4, {btn: 'dpoc'}],
+  [61.2, {btn: 'vidro'}],
+  [68.7, {btn: 'sdra'}],
+  [69.5, {btn: 'corte'}],
+  [72.2, {slider: 'peep', to: 10}],
+  [78.2, {slider: 'peep', to: 0}],
+  [79.5, {btn: 'corte'}],
+  [80.0, {btn: 'vidro'}],
+  [80.5, {btn: 'alveolo'}],
+  [82.2, {btn: 'surf'}],
+  [89.2, {btn: 'surf'}],
+  [91.2, {btn: 'hero'}],
+  [91.9, {btn: 'normal'}],
+  [92.7, {btn: 'preox'}],
+  [96.2, {btn: 'apneia'}],
+  [106.2, {btn: 'apneia'}],
+  [107.0, {btn: 'preox'}],
+  [108.2, {btn: 'orbit'}],
 ];
-export const DURATION = 103;
+export const DURATION = 116;
+// cada controle deslizante parte do valor que o passo anterior deixou (ou do reset: PEEP 0, idade 30)
+{
+  const at = {};
+  for (const [, a] of SCRIPT) {
+    if (a.reset) Object.assign(at, {peep: 0, age: 30});
+    else if (a.slider) {
+      a.from = at[a.slider];
+      at[a.slider] = a.to;
+    }
+  }
+}
 const REST = [[860, 470], [760, 420], [940, 520], [820, 380]];
 
 export function runLive() {
@@ -266,16 +286,28 @@ export function runLive() {
   // o cursor do operador: vai ao botão 0,16 s antes, clica, descansa
   const SLIDER_SPOT = (k, to) => ui.sliderKnob(k, k === 'peep' ? to / 15 : (to - 20) / 60);
   const WP = [[0, 900, 600]];
+  // os pontos ficam em ordem de tempo: quando o passo seguinte chega antes do descanso do anterior, o descanso
+  // sai e o cursor vai direto ao próximo botão (fora de ordem, ele não chegava ao botão e depois saltava)
+  const way = (t, xy) => {
+    while (WP.length > 1 && WP[WP.length - 1][0] >= t) WP.pop();
+    WP.push([t, ...xy]);
+  };
   SCRIPT.forEach(([t, a], i) => {
     if (a.reset) return;
     const spot = a.btn ? ui.spots[a.btn] : SLIDER_SPOT(a.slider, a.to);
     if (a.slider) {
-      const from = ui.sliderKnob(a.slider, a.slider === 'peep' ? (a.to > 5 ? 0 : 10 / 15) : 0);
-      WP.push([t - 0.4, ...from], [t - 0.1, ...from], [t + 0.9, ...spot], [t + 1.2, ...spot]);
-    } else WP.push([t - 0.16, ...spot], [t + 0.22, ...spot]);
-    WP.push([t + 1.6, ...REST[i % REST.length]]);
+      const from = SLIDER_SPOT(a.slider, a.from);
+      way(t - 0.4, from);
+      way(t - 0.1, from);
+      way(t + 0.9, spot);
+      way(t + 1.2, spot);
+    } else {
+      way(t - 0.16, spot);
+      way(t + 0.22, spot);
+    }
+    way(t + 1.6, REST[i % REST.length]);
   });
-  WP.push([DURATION, 900, 600]);
+  way(DURATION, [900, 600]);
   const cursorAt = (c) => {
     let i = 0;
     while (i < WP.length - 2 && WP[i + 1][0] <= c) i++;
@@ -291,10 +323,7 @@ export function runLive() {
   const sliderDrive = (c) => {
     for (const [t, a] of SCRIPT) {
       if (!a.slider) continue;
-      if (c >= t && c < t + 1.0) {
-        const from = a.slider === 'peep' ? (a.to > 5 ? 0 : 10) : 30;
-        cmd[a.slider] = from + (a.to - from) * ss(t, t + 0.9, c);
-      }
+      if (c >= t && c < t + 1.0) cmd[a.slider] = a.from + (a.to - a.from) * ss(t, t + 0.9, c);
     }
   };
 

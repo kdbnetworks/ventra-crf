@@ -120,6 +120,7 @@ export function createLung(key = 'normal') {
     trapped: 0, // fração fechada há tempo bastante para o sangue ter esgotado o O2 dela: é a que conta como shunt
     syncTrapped: true, // no próximo passo, põe trapped no equilíbrio do cenário (o paciente novo já chega assim)
     blind: 0, // segundos de transição que ainda faltam: o volume neste trecho não entra em Vmin/Vmax
+    peepPrev: 0, // a PEEP do passo anterior: mexer nela também é transição
     track0: 0, // fase (s) em que a medição do ciclo atual começou
     ok: false, // já houve um ciclo medido inteiro depois da última transição
     apneaT: 0,
@@ -155,6 +156,14 @@ export function createLung(key = 'normal') {
     const peep = c.peep || 0;
     const Tcyc = 60 / p.RR;
     const Ti = 0.4 * Tcyc;
+    // o degrau de volume de uma PEEP nova não é respiração: sem isto o VT real mostrava o degrau (0,79 L na
+    // atelectasia ao ir a PEEP 10) e o controle de esforço cortava a amplitude por ele. O ritmo segue; só a
+    // medição recomeça, como numa troca de cenário.
+    if (peep !== S.peepPrev) {
+      S.peepPrev = peep;
+      S.blind = 3 * tau(p);
+      S.ok = false;
+    }
     // a pressão muscular: um seno na inspiração, nada na expiração (passiva); as manobras se sobrepõem
     let pmus = 0;
     let mode = c.mode;

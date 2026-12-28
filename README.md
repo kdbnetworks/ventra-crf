@@ -27,7 +27,7 @@ Um único modelo move tudo: o tórax 3D, os gráficos e os números saem da mesm
   para o sangue esgotar o O₂ delas (~40 s); reabrir devolve a ventilação em segundos.
 - **Vistas**: geral, frente, lado, árvore (vidro), diafragma, alvéolo (ácino ampliado com dois alvéolos de Laplace).
 - **Exibição**: rótulos com guias, vidro, corte coronal, costelas, órbita.
-- **Tour automático** de 103 s com cursor; qualquer clique assume o controle, e 25 s parados o devolvem ao tour.
+- **Tour automático** de 116 s com cursor; qualquer clique assume o controle, e 25 s parados o devolvem ao tour.
 
 Teclas: 1–6 vistas · N normal · T atelectasia · D DPOC · V cap. vital · A apneia · O pré-O₂ · S surfactante ·
 R rótulos · G vidro · C corte · K costelas · B órbita.
