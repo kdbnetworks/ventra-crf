@@ -13,6 +13,8 @@ out/
 # protótipos: os arquivos baixados das fontes e as saídas brutas ficam fora do git (o script os refaz)
 spikes/*/fontes/
 spikes/*/saida/*-bruto.glb
+# o pipeline da página: as fontes baixadas ficam fora do git; o GLB que ele grava entra
+tools/anatomia/fontes/
 
 # Laravel
 .DS_Store

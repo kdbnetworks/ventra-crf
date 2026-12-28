@@ -43,6 +43,7 @@ ATLAS.registrar("decisoes", {
    "citado_por": [
     "ADR-002",
     "ADR-003",
+    "ADR-006",
     "KB-001",
     "KB-002"
    ]
@@ -102,6 +103,8 @@ ATLAS.registrar("decisoes", {
    "citado_por": [
     "ADR-003",
     "ADR-004",
+    "ADR-006",
+    "ADR-007",
     "KB-002",
     "spec-drivers"
    ]
@@ -225,6 +228,8 @@ ATLAS.registrar("decisoes", {
    "linhas": 208,
    "citado_por": [
     "ADR-002",
+    "ADR-006",
+    "ADR-007",
     "KB-002",
     "spec-drivers"
    ]
@@ -269,6 +274,126 @@ ATLAS.registrar("decisoes", {
    "linhas": 70,
    "citado_por": [
     "ADR-004",
+    "KB-002"
+   ]
+  },
+  {
+   "id": "ADR-006",
+   "n": 6,
+   "titulo": "A anatomia real entra na página",
+   "arquivo": "docs/adrs/ADR-006.md",
+   "status_md": "**ratificada em 28/12/2026** pela Julia («Ratificar como proposta»), com a §7 respondida como proposto.",
+   "status": "ratificada",
+   "status_data": "28/12/2026",
+   "tese_md": "A página ainda desenha o tórax procedural, e só o protótipo carrega a anatomia real. A ADR-001 decidiu o motor, o\nformato, as licenças e o esqueleto de animação. Falta decidir como o modelo entra na página. A proposta tem três\npartes:\n- o pipeline do protótipo vira ferramenta do repositório e grava um GLB com esqueleto;\n- o render troca a geometria procedural pelo GLB e move o esqueleto com o estado do modelo;\n- o estúdio perde o pós-processamento, como pede a `D-06`.\n\nO modelo, os cenários, o console e o tour não mudam. A única exceção proposta é uma linha do rodapé (`D-98`).",
+   "secoes": [
+    "1. Tese",
+    "2. Decisões",
+    "3. O que muda em cada arquivo",
+    "4. Como se confere",
+    "5. Débitos",
+    "6. Fora desta ADR",
+    "7. Ratificação",
+    "8. Conferência (28/12/2026)",
+    "9. Correções depois do preview (28/12/2026)"
+   ],
+   "decisoes": [
+    "D-90",
+    "D-91",
+    "D-92",
+    "D-93",
+    "D-94",
+    "D-95",
+    "D-96",
+    "D-97",
+    "D-98"
+   ],
+   "debitos": [
+    "DT-01",
+    "DT-02",
+    "DT-28",
+    "DT-29"
+   ],
+   "faixas": [
+    "D-90 a D-98"
+   ],
+   "cita": [
+    "ADR-001",
+    "ADR-002",
+    "ADR-004",
+    "D-01",
+    "D-04",
+    "D-05",
+    "D-06",
+    "D-20",
+    "D-62",
+    "DT-01",
+    "DT-02",
+    "DT-08",
+    "DT-11",
+    "DT-28",
+    "DT-29",
+    "KB-001",
+    "KB-002"
+   ],
+   "linhas": 231,
+   "citado_por": [
+    "ADR-007",
+    "KB-001",
+    "KB-002"
+   ]
+  },
+  {
+   "id": "ADR-007",
+   "n": 7,
+   "titulo": "O console na janela inteira: telas, vistas e ferramentas",
+   "arquivo": "docs/adrs/ADR-007.md",
+   "status_md": "**ratificada em 28/12/2026** pela Julia, com a §7 respondida como proposto, salvo a pergunta 2: a FC é ajustável por um controle, e não fixa.",
+   "status": "ratificada",
+   "status_data": "28/12/2026",
+   "tese_md": "A ADR-006 trouxe a anatomia real e deixou o console como estava. A Julia viu o preview e pediu mudanças no console.\nOs defeitos do desenho (o coração que esticava e os órgãos que se atravessavam) já foram corrigidos na ADR-006 §9.\nO resto pede decisão:\n\n- a página fica num quadro de 16:9 com tarjas, e só usa a tela toda em tela cheia;\n- o grupo VISTAS mistura dois controles: a posição de onde se olha e a tela que se vê, como o alvéolo;\n- há controles que só têm efeito numa tela, como o SURFACTANTE, que só muda o ácino;\n- falta uma ferramenta de isolar órgão;\n- o coração fica parado, e não há ECG;\n- o alvéolo é esquemático, e a ventilação colateral aparece só num rótulo;\n- o painel 08, «O QUE MUDOU», parece um histórico de revisões. Na verdade, ele mostra a nota do cenário e a fonte.\n\nO modelo não muda. A frequência cardíaca é a única grandeza nova. Ela é ilustrativa e vem de um controle (§7,\npergunta 2).",
+   "secoes": [
+    "1. Tese",
+    "2. Decisões",
+    "3. O que muda em cada arquivo",
+    "4. Como se confere",
+    "5. Débitos",
+    "6. Fora desta ADR",
+    "7. Ratificação",
+    "8. Conferência (28/12/2026)"
+   ],
+   "decisoes": [
+    "D-110",
+    "D-111",
+    "D-112",
+    "D-113",
+    "D-114",
+    "D-115",
+    "D-116",
+    "D-117",
+    "D-118"
+   ],
+   "debitos": [
+    "DT-30",
+    "DT-31"
+   ],
+   "faixas": [
+    "D-110 a D-118"
+   ],
+   "cita": [
+    "ADR-002",
+    "ADR-004",
+    "ADR-006",
+    "D-62",
+    "D-96",
+    "DT-01",
+    "DT-28",
+    "DT-30",
+    "DT-31",
+    "KB-002"
+   ],
+   "linhas": 225,
+   "citado_por": [
     "KB-002"
    ]
   }
@@ -681,6 +806,150 @@ ATLAS.registrar("decisoes", {
    "titulo": "Autoria e licença",
    "md": "- O código continua MIT, agora com a titularidade «© 2026 Julia Rufino e KDB Networks» (no `LICENSE`, no\n  README e na licença embutida na página).\n- A nota «Autoria e créditos» fica no README, numa linha do rodapé do console e no rodapé da aplicação quando\n  ela tiver telas próprias.\n- A linha do console leva à nota completa no README.\n- A nota não diz «todos os direitos reservados», porque isso contradiria a licença MIT.\n- Os commits seguem com a Julia como autora e o Claude como coautor.",
    "secao": "2. Decisões"
+  },
+  {
+   "id": "D-90",
+   "n": 90,
+   "adr": "ADR-006",
+   "titulo": "O tórax entra como um GLB com esqueleto, gerado por `tools/anatomia/montar-torax.mjs`",
+   "md": "- O script do protótipo vai para `tools/anatomia/`, com `package.json` próprio e versões fixas (glTF-Transform e\n  meshoptimizer). O `npm ci` da raiz e o CI não instalam essas ferramentas.\n- A saída fica em `resources/js/simulador/render/modelos/torax.glb` e entra no git. Os downloads das fontes ficam\n  em `tools/anatomia/fontes/`, fora do git. Os endereços estão no KB-001 §2.\n- A página importa o GLB pelo Vite. No build offline, ele vai embutido no HTML em base64.\n- O protótipo de `spikes/anatomia-3d/` fica como está, porque é a base medida do KB-001.",
+   "secao": "2. Decisões"
+  },
+  {
+   "id": "D-91",
+   "n": 91,
+   "adr": "ADR-006",
+   "titulo": "O contrato entre o pipeline e o render são os nomes",
+   "md": "- O render só conhece o que tem nome no GLB:\n  - as peças `costela_d_01` a `costela_e_12`, `cartilagem_*`, `esterno`, `clavicula_d`, `clavicula_e`,\n    `vertebras_t`, `discos_t`, `diafragma`, `coracao`, `traqueia`, `bronquio_principal_*`, `pulmao_d`,\n    `pulmao_e`, `arvore_d` e `arvore_e`;\n  - os ossos `osso_*`;\n  - os pontos dos rótulos, nos `extras`.\n- O pipeline grava o tórax no referencial da página: metros, y para cima, frente em +z, esquerda da pessoa em +x e\n  ápice pulmonar perto de y = 0,2. Assim as vistas, o chão e a sombra continuam servindo.\n- Trocar a fonte da anatomia (`D-04`, `DT-01`) muda só o pipeline.\n- Um teste no Vitest abre o GLB do repositório e confere o contrato.",
+   "secao": "2. Decisões"
+  },
+  {
+   "id": "D-92",
+   "n": 92,
+   "adr": "ADR-006",
+   "titulo": "Costelas, esterno e diafragma são ossos. Cartilagens e tecidos moles seguem por pesos calculados no pipeline",
+   "md": "- Cada costela é rígida no seu osso e gira na cabeça, em alça de balde e em braço de bomba, como no protótipo.\n- O osso do esterno segue as pontas anteriores das costelas 1 a 7.\n- Cada cartilagem pesa no osso da costela na ponta lateral e no osso do esterno na ponta medial, com transição\n  ao longo do comprimento. Ela dobra em vez de se soltar (`DT-02`).\n- No diafragma, o centro segue o osso do diafragma e a borda segue as costelas onde ele se insere. A cúpula achata\n  quando desce.\n- Pulmões e árvore brônquica pesam pela proximidade da parede (costelas, cartilagens, esterno e\n  diafragma) e do mediastino, que fica parado. O coração é rígido e desce com o centro tendíneo (§9). O pulmão acompanha a parede, como a pleura visceral acompanha a\n  parietal. Ele não tem escala própria, por isso não sai da caixa (`DT-02`).\n- A deformação é por ossos, com o skinning linear do three.js. Alvos de forma só entram se um quadro mostrar\n  que fazem falta.",
+   "secao": "2. Decisões"
+  },
+  {
+   "id": "D-93",
+   "n": 93,
+   "adr": "ADR-006",
+   "titulo": "A pose sai da fração da CPT: `x = V / CPT`, com `V` e `CPT` lidos do modelo a cada quadro",
+   "md": "- O GLB, como vem, é o homem de referência na CRF, sentado: 3,32 L de 6,77 L, ou seja, `x₀ = 0,49`.\n- O esqueleto recebe `ΔV = (x − x₀) × 6,77 L`, em litros do corpo desenhado.\n- O render não calcula fisiologia (`D-05`): ele lê `V` e `CPT` e devolve geometria.\n\n**Por que nem o volume absoluto nem o `inflate`:**\n- Com o volume absoluto, a mulher de referência (CRF 2,40 L) apareceria como o homem expirado. A SDRA (1,42 L de\n  gás) apareceria com a caixa no VR. Na SDRA, o que se perde é o volume aerado, não o tórax.\n- Com o `inflate`, que é a fração da capacidade vital, a DPOC no fim de uma expiração máxima voltaria à pose do VR\n  normal. Com `V / CPT`, a caixa hiperinsuflada continua aberta mesmo no VR.\n\nPela conta, em repouso, a DPOC fica com `ΔV` de +1,47 L, a SDRA com −0,57 L, a gestante com −0,66 L e a anestesia\ncom −1,15 L. Na CPT, todo cenário chega à mesma pose, a da CPT do homem normal.",
+   "secao": "2. Decisões"
+  },
+  {
+   "id": "D-94",
+   "n": 94,
+   "adr": "ADR-006",
+   "titulo": "O diafragma desce numa curva que satura, e as costelas fazem o resto",
+   "md": "- Perto da CRF, a descida é de 3 cm por litro. É o número que o rótulo DIAFRAGMA já mostra («≈ 1,5 cm POR 0,5 L»).\n- Da CRF à CPT, a excursão total fica dentro do que o ultrassom mede em respiração profunda. Boussuges e\n  colaboradores (*Chest*, 2009; PMID 19017880) dão o limite inferior do normal: 4,7 cm no homem e 3,7 cm na\n  mulher. A média está no original, que ainda não foi conferido (`DT-29`).\n- Abaixo da CRF, a inclinação continua em 3 cm por litro, sem fonte (`DT-29`).\n- As costelas partem das amplitudes do protótipo, que se ajustam por quadros. Os números finais ficam no KB.",
+   "secao": "2. Decisões"
+  },
+  {
+   "id": "D-95",
+   "n": 95,
+   "adr": "ADR-006",
+   "titulo": "Do `body.ts`, fica o ácino. A árvore brônquica real substitui a procedural, e o fechamento aparece no pulmão",
+   "md": "- Ficam o ácino ampliado da vista ALVÉOLO e a lógica de cor do pulmão: hipóxia, pré-oxigenação, vidro, corte e\n  bases fechadas. Não há modelo real naquela escala, e o ácino é uma ampliação didática. Ele vai para\n  `render/acino.ts`.\n- Saem a coluna, o esterno, as costelas, as cartilagens e as clavículas em tubo, os pulmões torneados, a cúpula,\n  a esfera do coração e a árvore recursiva de sete gerações com os anéis da traqueia.\n- A árvore real junta a traqueia e os brônquios principais do BodyParts3D à árvore intrapulmonar do HRA, até os\n  brônquios segmentares. Ela aparece no vidro e no corte, como hoje.\n- Hoje, a árvore procedural acinzenta e afina os ramos das bases quando eles fecham. A árvore real termina nos\n  segmentares, que têm cartilagem e não fecham. As vias que fecham ficam abaixo da resolução do modelo. Por isso\n  o cinza das bases fica só no pulmão, como região, e acompanha o tecido quando ele se move.",
+   "secao": "2. Decisões"
+  },
+  {
+   "id": "D-96",
+   "n": 96,
+   "adr": "ADR-006",
+   "titulo": "O estúdio desenha sem pós-processamento",
+   "md": "- Saem o EffectComposer, o GTAO e o passe de saída. Fica o MSAA do próprio canvas.\n- Os três níveis de qualidade (`?q=0..2`) mudam só a resolução e o tamanho da sombra: 4096, 2048 e 1024.\n- Os fatores de subida entre níveis (`UP_RATIO`, `D-20`) são medidos de novo, na mesma sessão que o `main`, e vão\n  para o KB.\n- O aquecimento dos shaders passa a usar o `warmUp` do kit, sem o composer.",
+   "secao": "2. Decisões"
+  },
+  {
+   "id": "D-97",
+   "n": 97,
+   "adr": "ADR-006",
+   "titulo": "Os pontos dos rótulos vêm do GLB",
+   "md": "O pipeline grava para onde aponta cada rótulo do tórax: traqueia,\npulmão, pleura, costelas, diafragma e bases. As caixas de texto do console ficam onde estão. Os rótulos do ácino\nnão mudam.",
+   "secao": "2. Decisões"
+  },
+  {
+   "id": "D-98",
+   "n": 98,
+   "adr": "ADR-006",
+   "titulo": "O rodapé troca «MODELO PROCEDURAL» pelo crédito da anatomia",
+   "md": "- A geometria deixa de ser procedural, e a licença CC BY pede atribuição visível.\n- Texto proposto: «ESTUDO DIRIGIDO · ANATOMIA BODYPARTS3D E HRA, CC BY 4.0 · UMA ÚNICA ENTRADA: A PRESSÃO\n  MUSCULAR». O texto final se confere por quadros a 1600×900, sem encostar na linha de autoria.\n- O README e o `THIRD_PARTY_NOTICES.md` passam a citar o GLB da página, não só o do protótipo.\n- O decodificador meshopt entra no HTML, e o aviso MIT do meshoptimizer vai para o `THIRD_PARTY_NOTICES.md`.",
+   "secao": "2. Decisões"
+  },
+  {
+   "id": "D-110",
+   "n": 110,
+   "adr": "ADR-007",
+   "titulo": "A página ocupa a janela inteira, sem tarjas",
+   "md": "- O 3D preenche a janela. A sobra de largura ou de altura vai para ele.\n- Os painéis mantêm o desenho de 1600×900 e a escala de hoje, a menor das duas razões. O que muda é a âncora.\n  A coluna da esquerda se prende à borda esquerda, e a da direita à borda direita. O cabeçalho fica em cima e a\n  faixa da curva P–V embaixo, no centro.\n- A câmera desloca o centro da imagem para o meio do vão entre as colunas, como hoje faz com `sx` e `sy`.\n- Os rótulos se prendem à coluna do lado deles. Assim não entram nos painéis em nenhuma proporção de janela.\n- Em retrato estreito, a mensagem de girar o aparelho continua.",
+   "secao": "2. Decisões"
+  },
+  {
+   "id": "D-111",
+   "n": 111,
+   "adr": "ADR-007",
+   "titulo": "Três controles onde hoje há VISTAS e EXIBIÇÃO: TELA, VISTA e NESTA TELA",
+   "md": "- **TELA** é o que se vê: TÓRAX, ÁRVORE e ALVÉOLO. A ÁRVORE é o tórax em vidro com a árvore em destaque. O\n  ALVÉOLO é o ácino ampliado.\n- **VISTA** é de onde se olha, com pictogramas: GERAL (¾), FRENTE, LADO e DE BAIXO. A vista DE BAIXO é a antiga\n  DIAFRAGMA. Cada pictograma é o contorno do tronco visto daquele lado, com o nome embaixo.\n- **NESTA TELA** reúne os controles que só valem na tela aberta (`D-112`).\n- RÓTULOS e ÓRBITA ficam no grupo NESTA TELA, porque valem em todas as telas.",
+   "secao": "2. Decisões"
+  },
+  {
+   "id": "D-112",
+   "n": 112,
+   "adr": "ADR-007",
+   "titulo": "Cada controle aparece só onde tem efeito",
+   "md": "| controle | TÓRAX | ÁRVORE | ALVÉOLO |\n| --- | --- | --- | --- |\n| cenário, caso, CAP. VITAL, PRÉ-O₂, PEEP, IDADE | sim | sim | sim |\n| VISTA | sim | sim | não: no ácino, arrastar gira |\n| VIDRO, CORTE, COSTELAS | sim | CORTE e COSTELAS (o vidro fica ligado) | não |\n| ISOLAR (`D-113`) | sim | sim | não |\n| SURFACTANTE | não | não | sim |\n| COLATERAIS (`D-116`) | não | não | sim |\n| FC (`D-114`) | sim | sim | não |\n| RÓTULOS, ÓRBITA | sim | sim | sim |\n\nO modelo usa o surfactante só na tensão e na instabilidade do ácino (`core/lung.ts`). Por isso o botão sai do\npainel CONTROLES e vai para o grupo NESTA TELA do ALVÉOLO. Os painéis mantêm o tamanho ao trocar de tela, para\nnada pular.",
+   "secao": "2. Decisões"
+  },
+  {
+   "id": "D-113",
+   "n": 113,
+   "adr": "ADR-007",
+   "titulo": "Um clique no 3D escolhe o órgão. ISOLAR, OCULTAR e MOSTRAR TUDO agem sobre ele",
+   "md": "- Os órgãos são grupos de peças do GLB: PULMÃO DIREITO, PULMÃO ESQUERDO, CORAÇÃO, DIAFRAGMA, VIAS AÉREAS\n  (traqueia, brônquios e árvores), CAIXA (costelas, cartilagens, esterno e clavículas) e COLUNA.\n- O clique usa o raio do three.js sobre as malhas com esqueleto, na pose do quadro.\n- O órgão escolhido ganha contorno e o nome num rótulo.\n- Isolado, o órgão fica opaco e o resto passa a um vidro quase transparente, para não perder a posição. Oculto,\n  o órgão some.\n- A escolha vale até MOSTRAR TUDO ou até trocar de tela. O tour começa com tudo à mostra.",
+   "secao": "2. Decisões"
+  },
+  {
+   "id": "D-114",
+   "n": 114,
+   "adr": "ADR-007",
+   "titulo": "O coração bate na frequência da página, e um ECG corre junto",
+   "md": "- O coração já é rígido (ADR-006 §9). A batida é uma pulsação da peça inteira em torno do pivô, encolhendo na\n  sístole. Não é a contração das câmaras, e o texto não diz que é.\n- O ECG é um traço desenhado, com P, QRS e T somados de curvas suaves, a 25 mm/s. O QRS marca o começo da\n  sístole do coração 3D.\n- Ele fica numa faixa sem painel, no canto direito do 3D, acima da curva P–V, como as notas de chão. Só aparece\n  nas telas TÓRAX e ÁRVORE.\n- A frequência vem de um controle deslizante FC, de 40 a 180 bpm, que começa em 70. Ele fica no grupo NESTA\n  TELA do TÓRAX e da ÁRVORE, onde o coração aparece. O tour não mexe nele.\n- O rótulo diz o que o traço é: «ECG ILUSTRATIVO · 70 bpm», com o número do controle.\n- Sem modelo cardíaco, o ECG não muda de forma com os cenários. O `DT-31` registra isso.",
+   "secao": "2. Decisões"
+  },
+  {
+   "id": "D-115",
+   "n": 115,
+   "adr": "ADR-007",
+   "titulo": "O ácino ampliado passa a ser uma espuma de alvéolos com paredes em comum",
+   "md": "- O bronquíolo respiratório se abre no ducto alveolar, e o ducto termina em sacos alveolares.\n- Os alvéolos são células poliédricas que dividem os septos com os vizinhos. Isso substitui as esferas soltas.\n- A rede capilar corre nos septos, com sangue venoso entrando e arterial saindo.\n- O par de Laplace (o alvéolo pequeno e o grande) continua, com o surfactante e a instabilidade de hoje.\n- Tudo é gerado em código, em escala didática, como na ADR-006. O custo entra na conferência por nível.",
+   "secao": "2. Decisões"
+  },
+  {
+   "id": "D-116",
+   "n": 116,
+   "adr": "ADR-007",
+   "titulo": "Os três caminhos colaterais aparecem desenhados, com um controle COLATERAIS no ALVÉOLO",
+   "md": "- Os poros de Kohn são furos nos septos entre alvéolos vizinhos.\n- Os canais de Lambert ligam um bronquíolo aos alvéolos ao lado dele.\n- Os canais de Martin ligam bronquíolos vizinhos.\n- Ligado, o controle destaca os três caminhos e mostra um rótulo para cada.\n- Os rótulos não levam medidas enquanto o `DT-30` estiver aberto. Por exemplo: «POROS DE KOHN · ENTRE ALVÉOLOS\n  VIZINHOS».",
+   "secao": "2. Decisões"
+  },
+  {
+   "id": "D-117",
+   "n": 117,
+   "adr": "ADR-007",
+   "titulo": "O painel 08 passa a se chamar «SOBRE O CENÁRIO»",
+   "md": "Ele mostra a nota do cenário (`m.p.note`) e a fonte\ndela, como «REFERÊNCIA · LESSA 2021». Não é um histórico de revisões. É o único lugar da tela que explica o\ncenário e cita a fonte.",
+   "secao": "2. Decisões"
+  },
+  {
+   "id": "D-118",
+   "n": 118,
+   "adr": "ADR-007",
+   "titulo": "O tour aperta os botões nos lugares novos, com o mesmo roteiro e a mesma duração (116 s)",
+   "md": "Cada\npasso que hoje troca de vista passa a trocar a tela ou a vista. O passo do surfactante passa a acontecer dentro do\nALVÉOLO.",
+   "secao": "2. Decisões"
   }
  ],
  "faixas": [
@@ -762,6 +1031,42 @@ ATLAS.registrar("decisoes", {
    "ate": 89,
    "assunto_md": "—",
    "veiculo": "ADR-005",
+   "estado_md": "livres; não usados",
+   "livre": true
+  },
+  {
+   "faixa_md": "`D-90`–`D-98`",
+   "de": 90,
+   "ate": 98,
+   "assunto_md": "A anatomia real entra na página",
+   "veiculo": "ADR-006",
+   "estado_md": "**ratificada 28/12/2026**",
+   "livre": false
+  },
+  {
+   "faixa_md": "`D-99`–`D-109`",
+   "de": 99,
+   "ate": 109,
+   "assunto_md": "—",
+   "veiculo": "ADR-006",
+   "estado_md": "livres; não usados",
+   "livre": true
+  },
+  {
+   "faixa_md": "`D-110`–`D-118`",
+   "de": 110,
+   "ate": 118,
+   "assunto_md": "O console na janela inteira: telas, vistas e ferramentas",
+   "veiculo": "ADR-007",
+   "estado_md": "**ratificada 28/12/2026**",
+   "livre": false
+  },
+  {
+   "faixa_md": "`D-119`–`D-129`",
+   "de": 119,
+   "ate": 129,
+   "assunto_md": "—",
+   "veiculo": "ADR-007",
    "estado_md": "livres; não usados",
    "livre": true
   }

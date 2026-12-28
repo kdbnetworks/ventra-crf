@@ -92,6 +92,7 @@ Projeto independente desenvolvido com finalidade educativa e informativa na áre
 
 ## Licença
 
-MIT © 2026 Julia Rufino e KDB Networks ([LICENSE](LICENSE)). A página embute three.js e o kit do teardown (MIT) e as fontes
-JetBrains Mono e Inter (SIL OFL 1.1); o protótipo de anatomia usa modelos do BodyParts3D e do Human Reference Atlas
-(CC BY 4.0). Os avisos estão em [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) e no fim do próprio HTML.
+MIT © 2026 Julia Rufino e KDB Networks ([LICENSE](LICENSE)). A página embute three.js, o decodificador do
+meshoptimizer e o kit do teardown (MIT), as fontes JetBrains Mono e Inter (SIL OFL 1.1) e o tórax anatômico montado
+com modelos do BodyParts3D e do Human Reference Atlas (CC BY 4.0), os mesmos do protótipo. Os avisos estão em
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) e no fim do próprio HTML.

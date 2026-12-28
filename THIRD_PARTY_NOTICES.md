@@ -7,17 +7,18 @@ grava a licença do projeto e este arquivo no fim do HTML.
 | Componente | Onde entra | Licença |
 | --- | --- | --- |
 | [teardown](https://github.com/elvarofficial/teardown) | vendorizado em `resources/js/simulador/kit/` (`warm.ts`, o `rng` do `util.ts` e um trecho do `style.css` em `base.css`); `resources/js/simulador/render/stage.ts` é adaptado do `cessna-shared/stage.js` dele | MIT |
-| [three.js](https://github.com/mrdoob/three.js) 0.186.1 | motor 3D e pós-processamento (EffectComposer, GTAOPass) no HTML | MIT |
+| [three.js](https://github.com/mrdoob/three.js) 0.186.1 | motor 3D e carregador de glTF (GLTFLoader) no HTML | MIT |
+| [meshoptimizer](https://github.com/zeux/meshoptimizer) | o decodificador meshopt (`meshopt_decoder.module.js`, distribuído com o three.js) no HTML; a biblioteca 1.3.0 no pipeline `tools/anatomia/` | MIT |
 | [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) (@fontsource 5.3.0) | fonte embutida em base64 | SIL OFL 1.1 |
 | [Inter](https://github.com/rsms/inter) (@fontsource-variable 5.3.0) | fonte embutida em base64 | SIL OFL 1.1 |
-| [BodyParts3D](https://dbarchive.biosciencedbc.jp/en/bodyparts3d/) 4.0 | protótipo `spikes/anatomia-3d/saida/torax.glb`: costelas, cartilagens, esterno, vértebras, diafragma, traqueia, brônquios principais, coração | CC BY 4.0 |
-| [Human Reference Atlas](https://humanatlas.io/3d-reference-library), Lung male v1.4 | protótipo `spikes/anatomia-3d/saida/torax.glb`: pulmões e árvore brônquica intrapulmonar | CC BY 4.0 |
+| [BodyParts3D](https://dbarchive.biosciencedbc.jp/en/bodyparts3d/) 4.0 | a página, embutido no HTML a partir de `resources/js/simulador/render/modelos/torax.glb`, e o protótipo `spikes/anatomia-3d/saida/torax.glb`: costelas, cartilagens, esterno, clavículas, vértebras, diafragma, traqueia, brônquios principais, coração | CC BY 4.0 |
+| [Human Reference Atlas](https://humanatlas.io/3d-reference-library), Lung male v1.4 | a página (`render/modelos/torax.glb`, embutido no HTML) e o protótipo: pulmões e árvore brônquica intrapulmonar | CC BY 4.0 |
 
 O Atlas do CRF (`docs/atlas/`, publicado em `/atlas/` no GitHub Pages) também embute o subconjunto latino da
 JetBrains Mono (400, 600 e 700) e da Inter, como arquivos `.woff2` em `docs/atlas/fontes/`, sob as mesmas licenças
 abaixo.
 
-## Modelos anatômicos do protótipo (`spikes/anatomia-3d`)
+## Modelos anatômicos (a página e o protótipo `spikes/anatomia-3d`)
 
 Licença: [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/).
 
@@ -27,10 +28,16 @@ Licença: [Creative Commons Attribution 4.0 International](https://creativecommo
   doi:[10.48539/HBM532.KLZD.394](https://doi.org/10.48539/HBM532.KLZD.394), a partir do Visible Human Male
   da National Library of Medicine.
 
-Alterações feitas em `ferramentas/scripts/montar-torax.mjs`: peças escolhidas e agrupadas, convertidas de
+Alterações feitas no protótipo (`spikes/anatomia-3d/ferramentas/`): peças escolhidas e agrupadas, convertidas de
 milímetros com z para cima para metros com y para cima, os pulmões do HRA reescalados para caber no espaço
 pulmonar do BodyParts3D (escala 0,93 · 1,49 · 0,83), e o conjunto simplificado, quantizado e comprimido com
 meshopt.
+
+Alterações feitas para a página (`tools/anatomia/montar-torax.mjs`, que grava
+`resources/js/simulador/render/modelos/torax.glb`): as mesmas do protótipo, mais as clavículas; o conjunto
+deslocado para o referencial da página (os pulmões centrados, o ápice a 0,2 m); um esqueleto de 27 ossos com pesos
+de pele nas cartilagens, no diafragma, nos pulmões e na árvore brônquica; os pulmões sem simplificar; e, nos
+extras da cena, os pontos dos rótulos, o volume dos pulmões por altura e a fração que o coração desce.
 
 ## teardown
 
@@ -83,6 +90,32 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
+```
+
+## meshoptimizer
+
+```
+MIT License
+
+Copyright (c) 2016-2026 Arseny Kapoulkine
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
 ```
 
 ## JetBrains Mono

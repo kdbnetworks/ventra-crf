@@ -18,16 +18,22 @@ ATLAS.registrar("debitos", {
    "gatilho_adr": "ADR-001",
    "extras": {},
    "citado_em": [
-    "ADR-001"
+    "ADR-001",
+    "ADR-006",
+    "ADR-007",
+    "KB-002"
    ]
   },
   {
    "id": "DT-02",
    "n": 2,
-   "estado": "aberto",
-   "quitacao": null,
+   "estado": "quitado",
+   "quitacao": {
+    "data": "28/12/2026",
+    "commit": null
+   },
    "no_livro": true,
-   "debito_md": "Na CPT, esterno e cartilagens se soltam das costelas e os pulmões passam da caixa",
+   "debito_md": "~~Na CPT, esterno e cartilagens se soltam das costelas e os pulmões passam da caixa~~ **Quitado em 28/12/2026** pela [ADR-006](/docs/adrs/ADR-006.md): cartilagens com pele, presas à costela e ao esterno; o teste de junção mede menos de 1 mm na CPT e no VR. Commit: a registrar no commit da ADR-006",
    "modo_md": "a manobra de capacidade vital mostra peças desencaixadas",
    "prioridade": "alta antes da banca",
    "prioridade_classe": "alta",
@@ -36,7 +42,9 @@ ATLAS.registrar("debitos", {
    "gatilho_adr": "ADR-001",
    "extras": {},
    "citado_em": [
-    "ADR-001"
+    "ADR-001",
+    "ADR-006",
+    "KB-002"
    ]
   },
   {
@@ -136,6 +144,7 @@ ATLAS.registrar("debitos", {
    "gatilho_adr": null,
    "extras": {},
    "citado_em": [
+    "ADR-006",
     "KB-002"
    ]
   },
@@ -187,6 +196,7 @@ ATLAS.registrar("debitos", {
    "extras": {},
    "citado_em": [
     "ADR-002",
+    "ADR-006",
     "KB-002"
    ]
   },
@@ -479,9 +489,83 @@ ATLAS.registrar("debitos", {
    "citado_em": [
     "ADR-004"
    ]
+  },
+  {
+   "id": "DT-28",
+   "n": 28,
+   "estado": "aberto",
+   "quitacao": null,
+   "no_livro": true,
+   "debito_md": "O corpo desenhado é o mesmo homem nos dois casos. Com a pose pela fração da CPT (`D-93`), a mulher de referência aparece com o tamanho do homem",
+   "modo_md": "a diferença de volume entre homem e mulher aparece só nos números do console, não no desenho",
+   "prioridade": "média",
+   "prioridade_classe": "media",
+   "origem_md": "[ADR-006](/docs/adrs/ADR-006.md)",
+   "gatilho_md": "anatomia de um corpo feminino (`D-04`) ou uma escala por caso, decidida em ADR",
+   "gatilho_adr": "ADR-006",
+   "extras": {},
+   "citado_em": [
+    "ADR-006",
+    "ADR-007"
+   ]
+  },
+  {
+   "id": "DT-29",
+   "n": 29,
+   "estado": "aberto",
+   "quitacao": null,
+   "no_livro": true,
+   "debito_md": "A curva do diafragma e as amplitudes das costelas (`D-94`) não têm fonte conferida, e o rótulo «≈ 1,5 cm POR 0,5 L» também não. A fração que o centro tendíneo e o coração descem (0,4 da cúpula, ADR-006 §9) também não tem fonte. A candidata para a excursão é Boussuges 2009 (PMID 19017880), lida só no resumo",
+   "modo_md": "a banca pode pedir a fonte da excursão desenhada",
+   "prioridade": "média",
+   "prioridade_classe": "media",
+   "origem_md": "[ADR-006](/docs/adrs/ADR-006.md)",
+   "gatilho_md": "conferir o original e ajustar a curva e o rótulo",
+   "gatilho_adr": "ADR-006",
+   "extras": {},
+   "citado_em": [
+    "ADR-006"
+   ]
+  },
+  {
+   "id": "DT-30",
+   "n": 30,
+   "estado": "aberto",
+   "quitacao": null,
+   "no_livro": true,
+   "debito_md": "As medidas dos colaterais divergem nas fontes secundárias: poros de Kohn com 3 a 13 µm; canais de Lambert com cerca de 30 µm numa fonte e 120 µm noutra; canais de Martin com 30 µm ou 80 a 150 µm. A candidata é Cetti, Moore e Geddes, Thorax 2006;61:371–373, ainda não lida. Os rótulos do ácino vão sem medida",
+   "modo_md": "a banca pode pedir as medidas dos colaterais",
+   "prioridade": "baixa",
+   "prioridade_classe": "baixa",
+   "origem_md": "[ADR-007](/docs/adrs/ADR-007.md)",
+   "gatilho_md": "conferir os originais e pôr as medidas nos rótulos",
+   "gatilho_adr": "ADR-007",
+   "extras": {},
+   "citado_em": [
+    "ADR-007"
+   ]
+  },
+  {
+   "id": "DT-31",
+   "n": 31,
+   "estado": "aberto",
+   "quitacao": null,
+   "no_livro": true,
+   "debito_md": "O ECG e a batida do coração são ilustrativos: a FC vem de um controle, e o traço não muda com os cenários. A página não tem modelo cardíaco",
+   "modo_md": "quem estuda pode ler o ECG como saída do modelo",
+   "prioridade": "baixa",
+   "prioridade_classe": "baixa",
+   "origem_md": "[ADR-007](/docs/adrs/ADR-007.md)",
+   "gatilho_md": "um modelo cardíaco decidido em ADR, com fonte",
+   "gatilho_adr": "ADR-007",
+   "extras": {},
+   "citado_em": [
+    "ADR-007",
+    "KB-002"
+   ]
   }
  ],
  "notas_md": [
-  "A anatomia esquemática (costelas regulares demais, pulmões cilíndricos, diafragma como cúpula única) não tem\nlinha própria: está decidida na [ADR-001](/docs/adrs/ADR-001.md), com o que falta em `DT-01` e `DT-02`."
+  "A anatomia esquemática (costelas regulares demais, pulmões cilíndricos, diafragma como cúpula única) não tem\nlinha própria: está decidida na [ADR-001](/docs/adrs/ADR-001.md) e entrou na página pela [ADR-006](/docs/adrs/ADR-006.md). O que\nfalta está no `DT-01`."
  ]
 });

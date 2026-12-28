@@ -19,14 +19,17 @@ ATLAS.registrar("documentos", {
     "§7 · Como repetir"
    ],
    "cita": [
-    "ADR-001"
+    "ADR-001",
+    "ADR-006",
+    "KB-002"
    ],
    "citado_por": [
     "ADR-001",
     "ADR-003",
+    "ADR-006",
     "KB-002"
    ],
-   "linhas": 107
+   "linhas": 111
   },
   {
    "id": "KB-002",
@@ -48,6 +51,8 @@ ATLAS.registrar("documentos", {
     "ADR-003",
     "ADR-004",
     "ADR-005",
+    "ADR-006",
+    "ADR-007",
     "D-13",
     "D-16",
     "D-18",
@@ -57,17 +62,32 @@ ATLAS.registrar("documentos", {
     "D-55",
     "D-59",
     "D-62",
+    "D-93",
+    "D-94",
+    "D-95",
+    "D-96",
+    "D-110",
+    "D-113",
+    "D-114",
+    "D-115",
+    "D-116",
+    "DT-01",
+    "DT-02",
     "DT-08",
     "DT-11",
     "DT-12",
     "DT-13",
+    "DT-31",
     "KB-001"
    ],
    "citado_por": [
     "ADR-002",
-    "ADR-003"
+    "ADR-003",
+    "ADR-006",
+    "ADR-007",
+    "KB-001"
    ],
-   "linhas": 159
+   "linhas": 228
   },
   {
    "id": "spec-drivers",
