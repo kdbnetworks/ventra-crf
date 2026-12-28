@@ -9,6 +9,10 @@
 >
 > **Protótipo:** [`spikes/anatomia-3d/`](../../spikes/anatomia-3d/). A respiração dele é movida pelo próprio
 > `src/pulmao-live/lung.js`.
+>
+> **Depois:** a anatomia entrou na página pela [ADR-006](../adrs/ADR-006.md). O pipeline da página é
+> `tools/anatomia/montar-torax.mjs`, com esqueleto e pesos, e o estado dela está no
+> [KB-002](KB-002-simulador.md). O protótipo fica como estava.
 
 ---
 

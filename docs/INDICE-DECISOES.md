@@ -21,6 +21,10 @@
 | `D-63`–`D-69` | — | ADR-004 | livres; não usados |
 | `D-70`–`D-75` | Duas portas, um repositório: Pages e crf.ventra.life; autoria e licença | [ADR-005](adrs/ADR-005.md) | **ratificada 28/12/2026** |
 | `D-76`–`D-89` | — | ADR-005 | livres; não usados |
+| `D-90`–`D-98` | A anatomia real entra na página | [ADR-006](adrs/ADR-006.md) | **ratificada 28/12/2026** |
+| `D-99`–`D-109` | — | ADR-006 | livres; não usados |
+| `D-110`–`D-118` | O console na janela inteira: telas, vistas e ferramentas | [ADR-007](adrs/ADR-007.md) | **ratificada 28/12/2026** |
+| `D-119`–`D-129` | — | ADR-007 | livres; não usados |
 
 ## Revogadas
 

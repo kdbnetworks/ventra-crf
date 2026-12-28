@@ -1,13 +1,15 @@
-// A página que se conduz: o modelo (lung.js) integrado em tempo real, o tórax (body.js) no estúdio (stage.js) sob o
-// console (console.js). O caso (homem ou mulher), cenários, manobras, PEEP e idade; seis vistas, os modos de exibição, uma órbita que se
+// A página que se conduz: o modelo (lung.ts) integrado em tempo real, o tórax anatômico (torax.ts) e o ácino (acino.ts)
+// no estúdio (stage.ts) sob o console (console.ts). O caso (homem ou mulher), cenários, manobras, PEEP e idade; seis vistas, os modos de exibição, uma órbita que se
 // arrasta e um zoom na roda. Deixada em paz, a página percorre um roteiro com o cursor do operador; qualquer clique,
 // arrasto, roda ou tecla entrega o controle ao visitante, e 25 s de mãos paradas o devolvem ao tour.
 import {CASO_KEYS, TABELAS, type CasoKey} from '../core/cenarios.ts';
 import {createLung, laplace, SCEN_KEYS, tension, volumes, type Command, type ScenarioKey} from '../core/lung.ts';
-import {warmComposer} from '../kit/warm.ts';
-import {G} from '../render/body.ts';
+import {warmUp} from '../kit/warm.ts';
+import {ACINO_X} from '../render/acino.ts';
+import {sistole} from '../ui/ecg.ts';
+import {ORGAO_NOME, ORGAOS, type Orgao} from '../render/estado.ts';
 import {createLungStage, type CameraPose} from '../render/stage.ts';
-import {ACTIONS, createConsole, DISPLAY, fmt, SCEN_LABEL, VIEWS, type Action, type ButtonKey, type Callout, type Cursor, type Display, type Point, type SliderKey, type View} from '../ui/console.ts';
+import {ACTIONS, createConsole, DISPLAY, fmt, ORGAO_ACOES, SCEN_LABEL, TELAS, VISTAS, type Action, type ButtonKey, type Callout, type Cursor, type Display, type OrgaoAcao, type Point, type SliderKey, type Tela, type Vista} from '../ui/console.ts';
 
 declare global {
   interface Window {
@@ -47,15 +49,21 @@ html,body{background:#f2e6d2;overflow:hidden}
 @media (orientation:portrait) and (max-width:820px){.turn{display:block}}
 `;
 
-// ------------------------------------------------------------ as vistas (alvo em metros no mundo), u = segundos nela
-const AX = G.acinusX;
-export const VIEW_FN: Record<View, (u: number) => CameraPose> = {
-  hero: (u) => ({tx: 0, ty: 0.04, tz: 0.0, az: 28 + 2 * u, el: 12, d: 1.38, sx: 0, sy: -30}),
+// ------------------------------------------------------------ as vistas e as telas (alvo em metros), u = segundos nela
+// A vista é de onde se olha; a tela, o que se vê (ADR-007 D-111). No TÓRAX, cada vista é a vista antiga de mesmo
+// nome (a DE BAIXO é a antiga DIAFRAGMA). A ÁRVORE usa o ângulo da vista com o enquadramento da árvore; o ALVÉOLO
+// tem a câmera dele, e arrastar gira.
+const AX = ACINO_X;
+export const VISTA_FN: Record<Vista, (u: number) => CameraPose> = {
+  geral: (u) => ({tx: 0, ty: 0.04, tz: 0.0, az: 28 + 2 * u, el: 12, d: 1.38, sx: 0, sy: -30}),
   frente: (u) => ({tx: 0, ty: 0.04, tz: 0.0, az: 0 + 1.2 * u, el: 4, d: 1.35, sx: 0, sy: -30}),
   lado: (u) => ({tx: 0, ty: 0.04, tz: 0.0, az: 88 + 1.5 * u, el: 6, d: 1.3, sx: 0, sy: -30}),
-  arvore: (u) => ({tx: -0.01, ty: 0.06, tz: 0.0, az: 14 + 3 * u, el: 8, d: 1.05, sx: 0, sy: -30}),
-  diafragma: (u) => ({tx: 0, ty: -0.1, tz: 0.02, az: 36 + 2.5 * u, el: -8, d: 1.0, sx: 0, sy: -20}),
-  alveolo: (u) => ({tx: AX - 0.01, ty: -0.01, tz: 0, az: 8 + 2 * u, el: 11, d: 1.12, sx: 0, sy: -30}),
+  baixo: (u) => ({tx: 0, ty: -0.1, tz: 0.02, az: 36 + 2.5 * u, el: -8, d: 1.0, sx: 0, sy: -20}),
+};
+export const cameraDe = (tela: Tela, vista: Vista, u: number): CameraPose => {
+  if (tela === 'alveolo') return {tx: AX - 0.01, ty: -0.01, tz: 0, az: 8 + 2 * u, el: 11, d: 1.12, sx: 0, sy: -30};
+  const c = VISTA_FN[vista](u);
+  return tela === 'arvore' ? {...c, tx: -0.01, ty: 0.06, tz: 0, d: 1.05, sy: -30} : c;
 };
 
 // ------------------------------------------------------------ o roteiro do tour: [t, ação]
@@ -73,7 +81,7 @@ export const SCRIPT: [number, ScriptAction][] = [
   [2.6, {btn: 'labels'}],
   [7.5, {btn: 'vidro'}],
   [8.3, {btn: 'arvore'}],
-  [14.5, {btn: 'hero'}],
+  [14.5, {btn: 'torax'}],
   [15.2, {btn: 'cv'}],
   [27.0, {btn: 'labels'}],
   [27.6, {btn: 'vidro'}],
@@ -81,7 +89,7 @@ export const SCRIPT: [number, ScriptAction][] = [
   [34.5, {btn: 'obeso'}],
   [40.0, {btn: 'lado'}],
   [40.8, {btn: 'gestante'}],
-  [46.5, {btn: 'hero'}],
+  [46.5, {btn: 'geral'}],
   // atelectasia: o rótulo BASES mostra as fechadas e o shunt; PEEP 10 reabre tudo o que fecha (a SDRA, logo
   // depois, com a mesma PEEP, fica com ~20 % fechado). A PEEP sobe cedo de propósito: assim a transição acaba
   // no começo do 2º ciclo (RR 16, ciclos de 3,75 s a partir de 47,2), ele vale, e o VT real com PEEP 10
@@ -102,7 +110,7 @@ export const SCRIPT: [number, ScriptAction][] = [
   [80.5, {btn: 'alveolo'}],
   [82.2, {btn: 'surf'}],
   [89.2, {btn: 'surf'}],
-  [91.2, {btn: 'hero'}],
+  [91.2, {btn: 'torax'}],
   // o caso: com pré-O₂, o O₂ guardado na CRF; a mulher de referência tem CRF menor e guarda menos
   [91.9, {btn: 'normal'}],
   [92.7, {btn: 'preox'}],
@@ -134,7 +142,7 @@ interface LabelDef {
   w: number;
 }
 
-export function runLive() {
+export async function runLive() {
   const top = Number(document.body.dataset.top || 0);
   const style = document.createElement('style');
   style.textContent = CSS(top);
@@ -143,7 +151,7 @@ export function runLive() {
   const canvas = document.createElement('canvas');
   canvas.id = 'gl';
   app.appendChild(canvas);
-  const st = createLungStage({canvas});
+  const st = await createLungStage({canvas});
   const ui = createConsole(app);
 
   // ------------------------------------------------------------ qualidade
@@ -151,12 +159,13 @@ export function runLive() {
   // o intervalo também sobe com limites que não são da GPU (economia de bateria, tela a 30 Hz, aba em segundo
   // plano), e aí baixar a qualidade não adianta. Começa no meio (no celular, embaixo); sobe se o nível de cima
   // couber com folga em 60 Hz, desce se este passar de SLOW. Um nível que já falhou não é tentado de novo.
+  // sem pós-processamento (ADR-006 D-96): o nível muda só a resolução e a sombra; o MSAA é o do canvas
   const TIERS = [
-    {samples: 8, ao: true, shadow: 4096, pr: 2},
-    {samples: 4, ao: false, shadow: 2048, pr: 1.5},
-    {samples: 2, ao: false, shadow: 1024, pr: 1},
+    {shadow: 4096, pr: 2},
+    {shadow: 2048, pr: 1.5},
+    {shadow: 1024, pr: 1},
   ];
-  const UP_RATIO = [0, 3.4, 1.5]; // custo do nível de cima ÷ custo deste (MX350, 2026-11-08: 10→35 ms e 7→10 ms)
+  const UP_RATIO = [0, 2.1, 1.4]; // custo do nível de cima ÷ custo deste (MX350, 2026-12-28, ADR-006: 14→30 ms e 10→14 ms)
   const UP_BUDGET = 14; // ms: o nível de cima tem de caber com folga num quadro de 60 Hz (16,7 ms)
   const SLOW = 22; // ms: acima disto (menos de ~45 fps) o nível não serve
   const q = new URLSearchParams(location.search).get('q');
@@ -164,11 +173,17 @@ export function runLive() {
   let tier = fixed ? clamp(Number(q), 0, 2) : matchMedia('(pointer: coarse)').matches ? 2 : 1;
   let ceiling = 0; // o nível mais alto ainda permitido; sobe de número quando um nível falha
   let scale = 1;
+  // a janela inteira (ADR-007 D-110): o quadro cresce na largura ou na altura até a proporção da janela; o 3D o
+  // preenche, e os grupos do console se prendem às bordas. A escala é a de antes, a menor das duas razões.
   const fit = () => {
     const h = innerHeight - top;
-    scale = Math.min(innerWidth / W, h / H);
-    app.style.transform = `translate(${(innerWidth - W * scale) / 2}px, ${top + (h - H * scale) / 2}px) scale(${scale})`;
-    st.resize(W, H, clamp((devicePixelRatio || 1) * scale, 0.75, TIERS[tier].pr));
+    const asp = innerWidth / h;
+    const Wd = Math.max(W, H * asp);
+    const Hd = Math.max(H, W / asp);
+    scale = innerWidth / Wd;
+    Object.assign(app.style, {width: `${Wd}px`, height: `${Hd}px`, transform: `translate(0px, ${top}px) scale(${scale})`});
+    st.resize(Wd, Hd, clamp((devicePixelRatio || 1) * scale, 0.75, TIERS[tier].pr));
+    ui.layout(Wd, Hd);
   };
   const applyTier = () => {
     const {pr, ...q} = TIERS[tier];
@@ -211,7 +226,7 @@ export function runLive() {
   };
   const tourChip = document.createElement('div');
   tourChip.className = 'tourchip';
-  ui.root.appendChild(tourChip);
+  ui.grupos.CT.appendChild(tourChip);
   const note = document.createElement('div');
   note.className = 'turn';
   note.textContent = 'Gire o celular na horizontal para ver o console completo';
@@ -222,30 +237,52 @@ export function runLive() {
   let caso: CasoKey = 'homem';
   const L = createLung(TABELAS[caso], 'normal');
   const cmd: Command = {peep: 0, age: 30, preox: false, surf: true, mode: 'tidal'};
+  // a FC ilustrativa do coração e do ECG: um valor da página, fora do modelo (ADR-007 D-114, DT-31)
+  let fc = 70;
+  const ajustar = (k: SliderKey, v: number) => {
+    if (k === 'fc') fc = v;
+    else cmd[k] = v;
+  };
   L.S.V = volumes(L.S.p, 0, 30).CRF;
-  let view: View = 'hero';
+  let tela: Tela = 'torax';
+  let vista: Vista = 'geral';
   let viewAt0 = 0;
+  // o órgão escolhido no 3D e o que está isolado ou oculto (ADR-007 D-113)
+  let escolhido: Orgao | null = null;
+  let isolado: Orgao | null = null;
+  const ocultos = new Set<Orgao>();
   const disp = Object.fromEntries(DISPLAY.map((k) => [k, {on: k === 'costelas' ? 1 : 0, t: -9}])) as Record<Display, {on: number; t: number}>;
   const off = {az: 0, el: 0, k: 1};
-  const cam: CameraPose = {...VIEW_FN.hero(0)};
+  const cam: CameraPose = {...cameraDe('torax', 'geral', 0)};
   let ring = {t: -9, x: 0, y: 0};
+  // o que o render recebe já suavizado: a opacidade de cada órgão e o vidro (a ÁRVORE liga o vidro sozinha)
+  const opac = Object.fromEntries(ORGAOS.map((o) => [o, 1])) as Record<Orgao, number>;
+  let vidro = 0;
   const eased = (k: Display, dur = 0.7) => {
     const d = disp[k];
     const x = ss(d.t, d.t + dur, T);
     return d.on ? x : 1 - x;
   };
-  const pulse = (k: ButtonKey) => (ring = {t: T, x: ui.spots[k][0], y: ui.spots[k][1]});
+  const pulse = (k: ButtonKey) => {
+    const [x, y] = ui.spot(k);
+    ring = {t: T, x, y};
+  };
   const reset = () => {
     caso = 'homem';
     L.setTabela(TABELAS[caso], 'normal');
     Object.assign(cmd, {peep: 0, age: 30, preox: false, surf: true, mode: 'tidal'});
+    fc = 70;
     L.S.V = volumes(L.S.p, 0, 30).CRF;
     L.S.FA = 0.137;
     L.S.FC = 0.056;
     for (const k of DISPLAY) disp[k] = {on: k === 'costelas' ? 1 : 0, t: -9};
-    view = 'hero';
+    tela = 'torax';
+    vista = 'geral';
     viewAt0 = T;
     Object.assign(off, {az: 0, el: 0, k: 1});
+    escolhido = null;
+    isolado = null;
+    ocultos.clear();
   };
 
   // ------------------------------------------------------------ ações (o visitante e o tour usam as mesmas)
@@ -276,10 +313,32 @@ export function runLive() {
     surf() {
       cmd.surf = !cmd.surf;
     },
-    view(v: View) {
-      view = v;
+    tela(t: Tela) {
+      tela = t;
       viewAt0 = T;
       Object.assign(off, {az: 0, el: 0, k: 1});
+      // trocar de tela desfaz a escolha (ADR-007 D-113)
+      escolhido = null;
+      isolado = null;
+      ocultos.clear();
+    },
+    vista(v: Vista) {
+      vista = v;
+      viewAt0 = T;
+      Object.assign(off, {az: 0, el: 0, k: 1});
+    },
+    orgao(k: OrgaoAcao) {
+      if (k === 'tudo') {
+        isolado = null;
+        ocultos.clear();
+      } else if (escolhido && k === 'isolar') {
+        isolado = escolhido;
+        ocultos.delete(escolhido);
+      } else if (escolhido && k === 'ocultar') {
+        ocultos.add(escolhido);
+        if (isolado === escolhido) isolado = null;
+        escolhido = null;
+      }
     },
     display(k: Display) {
       disp[k].on = disp[k].on ? 0 : 1;
@@ -290,8 +349,10 @@ export function runLive() {
     if (isIn(SCEN_KEYS, key)) act.scenario(key);
     else if (isIn(CASO_KEYS, key)) act.caso(key);
     else if (isIn<Action>(ACTIONS, key)) act[key]();
-    else if (isIn<View>(VIEWS, key)) act.view(key);
+    else if (isIn<Tela>(TELAS, key)) act.tela(key);
+    else if (isIn<Vista>(VISTAS, key)) act.vista(key);
     else if (isIn<Display>(DISPLAY, key)) act.display(key);
+    else if (isIn<OrgaoAcao>(ORGAO_ACOES, key)) act.orgao(key);
     pulse(key);
   };
 
@@ -318,21 +379,26 @@ export function runLive() {
     if (e.target !== tourChip) takeOver();
   });
   // o cursor do operador: vai ao botão 0,16 s antes, clica, descansa
-  const SLIDER_SPOT = (k: SliderKey, to: number): Point => ui.sliderKnob(k, k === 'peep' ? to / 15 : (to - 20) / 60);
+  const SLIDER_SPOT = (k: SliderKey, to: number): Point => ui.sliderKnob(k, k === 'peep' ? to / 15 : k === 'fc' ? (to - 40) / 140 : (to - 20) / 60);
   // o ponto de um passo do roteiro: o centro do botão ou o botão do controle deslizante no valor de destino
-  const spotOf = (a: ScriptAction): Point => (a.btn ? ui.spots[a.btn] : SLIDER_SPOT(a.slider as SliderKey, a.to as number));
-  const WP: [number, number, number][] = [[0, 900, 600]];
+  const spotOf = (a: ScriptAction): Point => (a.btn ? ui.spot(a.btn) : SLIDER_SPOT(a.slider as SliderKey, a.to as number));
+  // os pontos do caminho são funções: a posição de um botão depende da janela e da tela aberta
+  const rest = (p: Point) => (): Point => {
+    const [ox, oy] = ui.ancora('CM');
+    return [p[0] + ox, p[1] + oy];
+  };
+  const WP: [number, () => Point][] = [[0, rest([900, 600])]];
   // os pontos ficam em ordem de tempo: quando o passo seguinte chega antes do descanso do anterior, o descanso
   // sai e o cursor vai direto ao próximo botão (fora de ordem, ele não chegava ao botão e depois saltava)
-  const way = (t: number, xy: Point) => {
+  const way = (t: number, xy: () => Point) => {
     while (WP.length > 1 && WP[WP.length - 1][0] >= t) WP.pop();
-    WP.push([t, ...xy]);
+    WP.push([t, xy]);
   };
   SCRIPT.forEach(([t, a], i) => {
     if (a.reset) return;
-    const spot = spotOf(a);
+    const spot = () => spotOf(a);
     if (a.slider) {
-      const from = SLIDER_SPOT(a.slider, a.from as number);
+      const from = () => SLIDER_SPOT(a.slider as SliderKey, a.from as number);
       way(t - 0.4, from);
       way(t - 0.1, from);
       way(t + 0.9, spot);
@@ -341,14 +407,16 @@ export function runLive() {
       way(t - 0.16, spot);
       way(t + 0.22, spot);
     }
-    way(t + 1.6, REST[i % REST.length]);
+    way(t + 1.6, rest(REST[i % REST.length]));
   });
-  way(DURATION, [900, 600]);
+  way(DURATION, rest([900, 600]));
   const cursorAt = (c: number): Cursor => {
     let i = 0;
     while (i < WP.length - 2 && WP[i + 1][0] <= c) i++;
-    const [t0, x0, y0] = WP[i];
-    const [t1, x1, y1] = WP[i + 1];
+    const [t0, p0] = WP[i];
+    const [t1, p1] = WP[i + 1];
+    const [x0, y0] = p0();
+    const [x1, y1] = p1();
     const k = ss(t0, t1, c);
     const ev = SCRIPT.find(([t, a]) => !a.reset && c >= t && c < t + 0.3);
     const rk = ev ? Math.max(0, 1 - (c - ev[0]) / 0.55) : 0;
@@ -361,7 +429,7 @@ export function runLive() {
       if (!a.slider) continue;
       const from = a.from as number;
       const to = a.to as number;
-      if (c >= t && c < t + 1.0) cmd[a.slider] = from + (to - from) * ss(t, t + 0.9, c);
+      if (c >= t && c < t + 1.0) ajustar(a.slider, from + (to - from) * ss(t, t + 0.9, c));
     }
   };
 
@@ -378,7 +446,7 @@ export function runLive() {
     Object.assign(d.style, {left: `${S.x - 8}px`, top: `${S.y - 11}px`, width: `${S.w + 16}px`, height: '22px'});
     const move = (e: PointerEvent) => {
       const [x] = toStage(e.clientX, e.clientY);
-      cmd[k] = lo + clamp((x - S.x) / S.w, 0, 1) * (hi - lo);
+      ajustar(k, lo + clamp((x - ui.ancora(S.g)[0] - S.x) / S.w, 0, 1) * (hi - lo));
       lastInput = T;
     };
     d.addEventListener('pointerdown', (e) => {
@@ -392,14 +460,15 @@ export function runLive() {
       addEventListener('pointerup', up);
       move(e);
     });
-    ui.root.appendChild(d);
+    (S.box ?? ui.grupos[S.g]).appendChild(d);
   };
   slider('peep', 0, 15);
   slider('age', 20, 80);
+  slider('fc', 40, 180);
   addEventListener('keydown', (e) => {
     if (e.altKey || e.ctrlKey || e.metaKey) return;
     const key = e.key.toLowerCase();
-    const map: Record<string, ButtonKey> = {1: 'hero', 2: 'frente', 3: 'lado', 4: 'arvore', 5: 'diafragma', 6: 'alveolo', v: 'cv', h: 'homem', m: 'mulher', o: 'preox', s: 'surf', r: 'labels', g: 'vidro', c: 'corte', k: 'costelas', b: 'orbit', n: 'normal', d: 'dpoc', t: 'atelectasia'};
+    const map: Record<string, ButtonKey> = {1: 'geral', 2: 'frente', 3: 'lado', 4: 'baixo', 5: 'torax', 6: 'arvore', 7: 'alveolo', i: 'isolar', u: 'tudo', v: 'cv', h: 'homem', m: 'mulher', o: 'preox', s: 'surf', r: 'labels', g: 'vidro', c: 'corte', k: 'costelas', b: 'orbit', n: 'normal', d: 'dpoc', t: 'atelectasia'};
     const k = map[key];
     if (!k) return;
     takeOver();
@@ -407,8 +476,10 @@ export function runLive() {
     e.preventDefault();
   });
   let drag: {x: number; y: number} | null = null;
+  let toque: {x: number; y: number; t: number} | null = null;
   canvas.addEventListener('pointerdown', (e) => {
     drag = {x: e.clientX, y: e.clientY};
+    toque = {x: e.clientX, y: e.clientY, t: performance.now()};
     canvas.setPointerCapture(e.pointerId);
     canvas.classList.add('drag');
   });
@@ -419,11 +490,19 @@ export function runLive() {
     drag = {x: e.clientX, y: e.clientY};
     lastInput = T;
   });
-  const endDrag = () => {
+  const endDrag = (): void => {
     drag = null;
     canvas.classList.remove('drag');
   };
-  canvas.addEventListener('pointerup', endDrag);
+  // um toque curto e parado escolhe o órgão sob o cursor; no vazio, desfaz a escolha (ADR-007 D-113)
+  canvas.addEventListener('pointerup', (e) => {
+    if (toque && tela !== 'alveolo' && Math.hypot(e.clientX - toque.x, e.clientY - toque.y) < 5 && performance.now() - toque.t < 450) {
+      const [x, y] = toStage(e.clientX, e.clientY);
+      escolhido = st.pick(x, y);
+    }
+    toque = null;
+    endDrag();
+  });
   canvas.addEventListener('pointercancel', endDrag);
   canvas.addEventListener(
     'wheel',
@@ -436,21 +515,30 @@ export function runLive() {
   );
 
   // ------------------------------------------------------------ rótulos: pontos no mundo → tela
-  const LABELS: Record<'thorax' | 'acinus', LabelDef[]> = {
+  // os pontos do tórax vêm do GLB (ADR-006 D-97); as caixas de texto ficam onde o console as põe
+  const P = st.torax.rotulos;
+  const PA = st.acino.pontos;
+  const LABELS: Record<'thorax' | 'acinus' | 'colaterais', LabelDef[]> = {
     thorax: [
-      {name: 'TRAQUEIA', sub: 'R ∝ 1/r⁴ · 80 % DA RESISTÊNCIA NAS VIAS GRANDES', at: [0, 0.25, -0.028], label: [1100, 196], w: 150},
-      {name: 'PULMÃO', sub: 'A MOLA QUE RETRAI · PL = (V − VR)/CL', at: [-0.13, 0.0, 0.045], label: [360, 300], w: 150},
-      {name: 'PLEURA', sub: 'ESPAÇO VIRTUAL · Ppl ≈ −5 cmH₂O NA CRF', at: [0.135, 0.02, 0.03], label: [1100, 330], w: 150},
-      {name: 'COSTELAS', sub: 'A MOLA QUE EXPANDE · ALÇA DE BALDE', at: [0.15, 0.12, 0.01], label: [1100, 262], w: 150},
-      {name: 'DIAFRAGMA', sub: '≈ 1,5 cm POR 0,5 L · O PISTÃO', at: [0.0, -0.145, 0.085], label: [360, 580], w: 150},
-      {name: 'BASES', sub: 'FECHAM ABAIXO DA CAPACIDADE DE FECHAMENTO', at: [-0.09, -0.14, 0.03], label: [360, 450], w: 150},
+      {name: 'TRAQUEIA', sub: 'R ∝ 1/r⁴ · 80 % DA RESISTÊNCIA NAS VIAS GRANDES', at: P.traqueia, label: [1020, 196], w: 150},
+      {name: 'PULMÃO', sub: 'A MOLA QUE RETRAI · PL = (V − VR)/CL', at: P.pulmao, label: [360, 300], w: 150},
+      {name: 'PLEURA', sub: 'ESPAÇO VIRTUAL · Ppl ≈ −5 cmH₂O NA CRF', at: P.pleura, label: [1020, 330], w: 150},
+      {name: 'COSTELAS', sub: 'A MOLA QUE EXPANDE · ALÇA DE BALDE', at: P.costelas, label: [1020, 262], w: 150},
+      {name: 'DIAFRAGMA', sub: '≈ 1,5 cm POR 0,5 L · O PISTÃO', at: P.diafragma, label: [360, 580], w: 150},
+      {name: 'BASES', sub: 'FECHAM ABAIXO DA CAPACIDADE DE FECHAMENTO', at: P.bases, label: [360, 450], w: 150},
     ],
     acinus: [
       {name: 'BRONQUÍOLO TERMINAL', sub: 'SEM CARTILAGEM · SEGURO PELO PARÊNQUIMA', at: [AX, 0.2, 0], label: [360, 196], w: 170},
       {name: 'ALVÉOLO PEQUENO', sub: '', at: [AX - 0.105, -0.03, 0], label: [360, 300], w: 160},
       {name: 'ALVÉOLO GRANDE', sub: '', at: [AX + 0.135, -0.02, 0.06], label: [1010, 196], w: 160},
       {name: 'CAPILAR', sub: 'O TROCADOR ESTÁ NA PAREDE · SANGUE DO OUTRO LADO', at: [AX + 0.135, -0.145, 0.07], label: [1010, 236], w: 160},
-      {name: 'ÁCINO', sub: 'POROS DE KOHN · VENTILAÇÃO COLATERAL', at: [AX - 0.24, -0.13, -0.05], label: [360, 620], w: 160},
+      {name: 'SACO ALVEOLAR', sub: 'ALVÉOLOS COM PAREDES EM COMUM', at: PA.saco, label: [360, 652], w: 160},
+    ],
+    // os colaterais, com COLATERAIS ligado (ADR-007 D-116); sem medidas enquanto o DT-30 estiver aberto
+    colaterais: [
+      {name: 'POROS DE KOHN', sub: 'ENTRE ALVÉOLOS VIZINHOS', at: PA.kohn, label: [690, 590], w: 160},
+      {name: 'CANAL DE LAMBERT', sub: 'DO BRONQUÍOLO AO ALVÉOLO', at: PA.lambert, label: [690, 640], w: 160},
+      {name: 'CANAL DE MARTIN', sub: 'ENTRE BRONQUÍOLOS', at: PA.martin, label: [1010, 300], w: 160},
     ],
   };
 
@@ -491,7 +579,7 @@ export function runLive() {
 
     // câmera
     const since = T - viewAt0;
-    const tgt = VIEW_FN[view](since);
+    const tgt = cameraDe(tela, vista, since);
     tgt.az += off.az + (disp.orbit.on ? 12 * (T - disp.orbit.t) : 0);
     tgt.el = clamp(tgt.el + off.el, -25, 88);
     tgt.d *= off.k;
@@ -499,14 +587,18 @@ export function runLive() {
     cam.az += wrap(tgt.az - cam.az) * k;
     for (const key of ['tx', 'ty', 'tz', 'el', 'd', 'sx', 'sy'] as const) cam[key] += (tgt[key] - cam[key]) * k;
 
-    const acinus = view === 'alveolo' || Math.abs(cam.tx - AX) < 0.8;
+    const acinus = tela === 'alveolo' || Math.abs(cam.tx - AX) < 0.8;
+    const kv = 1 - Math.exp(-dt / 0.15);
+    for (const o of ORGAOS) opac[o] += ((ocultos.has(o) ? 0 : isolado && o !== isolado ? 0.08 : 1) - opac[o]) * kv;
+    vidro += ((tela === 'arvore' || disp.vidro.on ? 1 : 0) - vidro) * (1 - Math.exp(-dt / 0.25));
     st.frame(
-      {V: m.V, inflate: m.inflate, rRel: m.rRel, FA: m.FA, closed: m.closed, glass: eased('vidro'), section: !!disp.corte.on, cage: eased('costelas'), instab: m.instab, acinus, t: T},
+      {V: m.V, TLC: m.TLC, inflate: m.inflate, rRel: m.rRel, FA: m.FA, closed: m.closed, glass: vidro, section: !!disp.corte.on, cage: eased('costelas'), instab: m.instab, acinus, t: T, orgaos: opac, foco: isolado, escolhido, sistole: sistole(T, fc), colaterais: eased('colaterais', 0.5)},
       {...cam, az: cam.az * D2R, el: cam.el * D2R},
     );
     // rótulos
     const lab = eased('labels', 0.5) * ss(0.9, 1.5, since);
-    const set = view === 'alveolo' ? LABELS.acinus : LABELS.thorax;
+    const col = eased('colaterais', 0.5);
+    const set = tela === 'alveolo' ? [...LABELS.acinus, ...(col > 0.02 ? LABELS.colaterais : [])] : LABELS.thorax;
     const callouts = set.map((c): Callout => {
       const at = st.project(...c.at);
       let sub = c.sub;
@@ -518,9 +610,11 @@ export function runLive() {
       }
       if (c.name === 'BASES') sub = m.closed > 0.02 ? `${Math.round(m.closed * 100)} % FECHADAS · SHUNT ${Math.round(m.shunt * 100)} %` : `ABERTAS · CRF ${fmt(m.CRF, 2)} > CC ${fmt(m.CC, 2)} L`;
       if (c.name === 'PLEURA') sub = `ESPAÇO VIRTUAL · Ppl ≈ ${fmt(m.Ppl, 1)} cmH₂O AGORA`;
-      return {...c, sub, at, o: lab};
+      // a caixa do texto se prende à coluna do lado dela (ADR-007 D-110)
+      const [ox, oy] = ui.ancora(c.label[0] < W / 2 ? 'LM' : 'RM');
+      return {...c, sub, at, label: [c.label[0] + ox, c.label[1] + oy] as Point, o: LABELS.colaterais.includes(c) ? col * ss(0.9, 1.5, since) : lab};
     });
-    ui.update({m, mode: cmd.mode, caso, preox: cmd.preox, surf: cmd.surf, peep: cmd.peep, age: cmd.age, view, display: Object.fromEntries(DISPLAY.map((x) => [x, disp[x].on])) as Record<Display, number>, callouts, cursor});
+    ui.update({m, mode: cmd.mode, caso, preox: cmd.preox, surf: cmd.surf, peep: cmd.peep, age: cmd.age, tela, vista, escolhido: escolhido && ORGAO_NOME[escolhido], isolando: !!isolado || ocultos.size > 0, t: T, fc, display: Object.fromEntries(DISPLAY.map((x) => [x, disp[x].on])) as Record<Display, number>, callouts, cursor});
     if (tourChip.classList.contains('on') !== AP.on || !tourChip.firstChild) {
       tourChip.classList.toggle('on', AP.on);
       tourChip.innerHTML = AP.on ? '<i></i>TOUR AUTOMÁTICO · CLIQUE PARA ASSUMIR' : '▶ RETOMAR O TOUR';
@@ -532,8 +626,8 @@ export function runLive() {
     tuneQuality(t0);
     requestAnimationFrame(frame);
   };
-  warmComposer(st.renderer, st.composer, st.scene, st.camera).then(() => requestAnimationFrame(frame));
-  window.LIVE = {st, cam, L, cmd, startTour, takeOver, press, snap: () => Object.assign(cam, VIEW_FN[view](T - viewAt0)), get tier() {
+  warmUp(st.renderer, st.camera, [{scene: st.scene}]).then(() => requestAnimationFrame(frame));
+  window.LIVE = {st, cam, L, cmd, startTour, takeOver, press, snap: () => Object.assign(cam, cameraDe(tela, vista, T - viewAt0)), get tier() {
     return tier;
   }, get ceiling() {
     return ceiling;

@@ -1,0 +1,1227 @@
+{
+ "fontes": {
+  "bodyparts3d": "BodyParts3D 4.0, partof, 99 % de redução · © DBCLS · CC BY 4.0",
+  "hra": "HRA 3D Reference Organ, Lung male v1.4 · HuBMAP · CC BY 4.0 · doi:10.48539/HBM532.KLZD.394"
+ },
+ "encaixe": {
+  "escala": [
+   0.9327,
+   1.4897,
+   0.8305
+  ],
+  "deslocamento_m": [
+   0,
+   0.4401,
+   0.0969
+  ]
+ },
+ "referencial": {
+  "deslocamento_m": [
+   -0.0044,
+   -1.1559,
+   -0.0991
+  ],
+  "nota": "metros, y para cima, frente em +z, esquerda da pessoa em +x; pulmões centrados em x e z, ápice em y = 0,2"
+ },
+ "hra_nao_usados": [
+  "VH_M_right_posterior_basal"
+ ],
+ "pecas": {
+  "costela_d_01": {
+   "categoria": "osso",
+   "triangulos_bruto": 3276,
+   "triangulos_final": 1430,
+   "bbox_m": {
+    "min": [
+     -0.0742,
+     0.1541,
+     -0.0347
+    ],
+    "max": [
+     -0.0196,
+     0.2145,
+     0.0313
+    ]
+   }
+  },
+  "costela_d_02": {
+   "categoria": "osso",
+   "triangulos_bruto": 5594,
+   "triangulos_final": 1956,
+   "bbox_m": {
+    "min": [
+     -0.1014,
+     0.1176,
+     -0.0484
+    ],
+    "max": [
+     -0.0205,
+     0.2031,
+     0.0681
+    ]
+   }
+  },
+  "costela_d_03": {
+   "categoria": "osso",
+   "triangulos_bruto": 7254,
+   "triangulos_final": 2538,
+   "bbox_m": {
+    "min": [
+     -0.1134,
+     0.0879,
+     -0.0623
+    ],
+    "max": [
+     -0.0185,
+     0.18,
+     0.0802
+    ]
+   }
+  },
+  "costela_d_04": {
+   "categoria": "osso",
+   "triangulos_bruto": 8832,
+   "triangulos_final": 3090,
+   "bbox_m": {
+    "min": [
+     -0.122,
+     0.0552,
+     -0.0759
+    ],
+    "max": [
+     -0.0195,
+     0.1594,
+     0.0931
+    ]
+   }
+  },
+  "costela_d_05": {
+   "categoria": "osso",
+   "triangulos_bruto": 9710,
+   "triangulos_final": 3398,
+   "bbox_m": {
+    "min": [
+     -0.1315,
+     0.0162,
+     -0.0863
+    ],
+    "max": [
+     -0.0198,
+     0.1354,
+     0.0986
+    ]
+   }
+  },
+  "costela_d_06": {
+   "categoria": "osso",
+   "triangulos_bruto": 10246,
+   "triangulos_final": 3586,
+   "bbox_m": {
+    "min": [
+     -0.1388,
+     -0.018,
+     -0.0955
+    ],
+    "max": [
+     -0.0193,
+     0.1097,
+     0.0944
+    ]
+   }
+  },
+  "costela_d_07": {
+   "categoria": "osso",
+   "triangulos_bruto": 10032,
+   "triangulos_final": 3510,
+   "bbox_m": {
+    "min": [
+     -0.1415,
+     -0.0507,
+     -0.0946
+    ],
+    "max": [
+     -0.0181,
+     0.0843,
+     0.0811
+    ]
+   }
+  },
+  "costela_d_08": {
+   "categoria": "osso",
+   "triangulos_bruto": 8336,
+   "triangulos_final": 2916,
+   "bbox_m": {
+    "min": [
+     -0.1374,
+     -0.0813,
+     -0.0945
+    ],
+    "max": [
+     -0.0181,
+     0.0554,
+     0.0636
+    ]
+   }
+  },
+  "costela_d_09": {
+   "categoria": "osso",
+   "triangulos_bruto": 7576,
+   "triangulos_final": 2650,
+   "bbox_m": {
+    "min": [
+     -0.1335,
+     -0.1058,
+     -0.0916
+    ],
+    "max": [
+     -0.0203,
+     0.0294,
+     0.0365
+    ]
+   }
+  },
+  "costela_d_10": {
+   "categoria": "osso",
+   "triangulos_bruto": 6820,
+   "triangulos_final": 2386,
+   "bbox_m": {
+    "min": [
+     -0.1281,
+     -0.133,
+     -0.0877
+    ],
+    "max": [
+     -0.0213,
+     0.003,
+     0.0186
+    ]
+   }
+  },
+  "costela_d_11": {
+   "categoria": "osso",
+   "triangulos_bruto": 4866,
+   "triangulos_final": 1702,
+   "bbox_m": {
+    "min": [
+     -0.1158,
+     -0.1478,
+     -0.0811
+    ],
+    "max": [
+     -0.022,
+     -0.0342,
+     -0.0031
+    ]
+   }
+  },
+  "costela_d_12": {
+   "categoria": "osso",
+   "triangulos_bruto": 2818,
+   "triangulos_final": 986,
+   "bbox_m": {
+    "min": [
+     -0.091,
+     -0.1446,
+     -0.0711
+    ],
+    "max": [
+     -0.0227,
+     -0.0668,
+     -0.033
+    ]
+   }
+  },
+  "cartilagem_d_01": {
+   "categoria": "cartilagem",
+   "triangulos_bruto": 676,
+   "triangulos_final": 646,
+   "bbox_m": {
+    "min": [
+     -0.0606,
+     0.141,
+     0.0231
+    ],
+    "max": [
+     -0.024,
+     0.1643,
+     0.0517
+    ]
+   }
+  },
+  "cartilagem_d_02": {
+   "categoria": "cartilagem",
+   "triangulos_bruto": 658,
+   "triangulos_final": 632,
+   "bbox_m": {
+    "min": [
+     -0.0526,
+     0.1142,
+     0.0587
+    ],
+    "max": [
+     -0.0147,
+     0.1321,
+     0.0792
+    ]
+   }
+  },
+  "cartilagem_d_03": {
+   "categoria": "cartilagem",
+   "triangulos_bruto": 652,
+   "triangulos_final": 626,
+   "bbox_m": {
+    "min": [
+     -0.0552,
+     0.0864,
+     0.0723
+    ],
+    "max": [
+     -0.0175,
+     0.104,
+     0.091
+    ]
+   }
+  },
+  "cartilagem_d_04": {
+   "categoria": "cartilagem",
+   "triangulos_bruto": 694,
+   "triangulos_final": 652,
+   "bbox_m": {
+    "min": [
+     -0.0644,
+     0.0552,
+     0.0851
+    ],
+    "max": [
+     -0.0188,
+     0.0796,
+     0.0995
+    ]
+   }
+  },
+  "cartilagem_d_05": {
+   "categoria": "cartilagem",
+   "triangulos_bruto": 1168,
+   "triangulos_final": 802,
+   "bbox_m": {
+    "min": [
+     -0.0866,
+     0.0157,
+     0.0902
+    ],
+    "max": [
+     -0.0222,
+     0.0593,
+     0.1099
+    ]
+   }
+  },
+  "cartilagem_d_06": {
+   "categoria": "cartilagem",
+   "triangulos_bruto": 1546,
+   "triangulos_final": 818,
+   "bbox_m": {
+    "min": [
+     -0.0977,
+     -0.0184,
+     0.0859
+    ],
+    "max": [
+     -0.0183,
+     0.0413,
+     0.1131
+    ]
+   }
+  },
+  "cartilagem_d_07": {
+   "categoria": "cartilagem",
+   "triangulos_bruto": 2450,
+   "triangulos_final": 856,
+   "bbox_m": {
+    "min": [
+     -0.1144,
+     -0.0534,
+     0.0717
+    ],
+    "max": [
+     -0.009,
+     0.0304,
+     0.1139
+    ]
+   }
+  },
+  "clavicula_d": {
+   "categoria": "osso",
+   "triangulos_bruto": 1146,
+   "triangulos_final": 968,
+   "bbox_m": {
+    "min": [
+     -0.1497,
+     0.1527,
+     -0.0447
+    ],
+    "max": [
+     -0.0141,
+     0.1995,
+     0.0479
+    ]
+   }
+  },
+  "costela_e_01": {
+   "categoria": "osso",
+   "triangulos_bruto": 3276,
+   "triangulos_final": 1376,
+   "bbox_m": {
+    "min": [
+     0.0094,
+     0.1541,
+     -0.0346
+    ],
+    "max": [
+     0.064,
+     0.2145,
+     0.0313
+    ]
+   }
+  },
+  "costela_e_02": {
+   "categoria": "osso",
+   "triangulos_bruto": 5594,
+   "triangulos_final": 1956,
+   "bbox_m": {
+    "min": [
+     0.0103,
+     0.1176,
+     -0.0484
+    ],
+    "max": [
+     0.0912,
+     0.2031,
+     0.068
+    ]
+   }
+  },
+  "costela_e_03": {
+   "categoria": "osso",
+   "triangulos_bruto": 7254,
+   "triangulos_final": 2538,
+   "bbox_m": {
+    "min": [
+     0.0083,
+     0.088,
+     -0.0622
+    ],
+    "max": [
+     0.1032,
+     0.18,
+     0.0801
+    ]
+   }
+  },
+  "costela_e_04": {
+   "categoria": "osso",
+   "triangulos_bruto": 8850,
+   "triangulos_final": 3096,
+   "bbox_m": {
+    "min": [
+     0.0085,
+     0.0552,
+     -0.0759
+    ],
+    "max": [
+     0.1118,
+     0.1594,
+     0.0931
+    ]
+   }
+  },
+  "costela_e_05": {
+   "categoria": "osso",
+   "triangulos_bruto": 9710,
+   "triangulos_final": 3398,
+   "bbox_m": {
+    "min": [
+     0.0096,
+     0.0162,
+     -0.0864
+    ],
+    "max": [
+     0.1213,
+     0.1353,
+     0.0986
+    ]
+   }
+  },
+  "costela_e_06": {
+   "categoria": "osso",
+   "triangulos_bruto": 10264,
+   "triangulos_final": 3592,
+   "bbox_m": {
+    "min": [
+     0.0084,
+     -0.018,
+     -0.0954
+    ],
+    "max": [
+     0.1286,
+     0.1109,
+     0.0944
+    ]
+   }
+  },
+  "costela_e_07": {
+   "categoria": "osso",
+   "triangulos_bruto": 10032,
+   "triangulos_final": 3510,
+   "bbox_m": {
+    "min": [
+     0.0079,
+     -0.0507,
+     -0.0946
+    ],
+    "max": [
+     0.1313,
+     0.0843,
+     0.0811
+    ]
+   }
+  },
+  "costela_e_08": {
+   "categoria": "osso",
+   "triangulos_bruto": 8336,
+   "triangulos_final": 2916,
+   "bbox_m": {
+    "min": [
+     0.0079,
+     -0.0813,
+     -0.0945
+    ],
+    "max": [
+     0.1272,
+     0.0554,
+     0.0636
+    ]
+   }
+  },
+  "costela_e_09": {
+   "categoria": "osso",
+   "triangulos_bruto": 7576,
+   "triangulos_final": 2650,
+   "bbox_m": {
+    "min": [
+     0.0101,
+     -0.1059,
+     -0.0916
+    ],
+    "max": [
+     0.1233,
+     0.0294,
+     0.0365
+    ]
+   }
+  },
+  "costela_e_10": {
+   "categoria": "osso",
+   "triangulos_bruto": 6826,
+   "triangulos_final": 2388,
+   "bbox_m": {
+    "min": [
+     0.0111,
+     -0.133,
+     -0.0877
+    ],
+    "max": [
+     0.1179,
+     0.003,
+     0.0186
+    ]
+   }
+  },
+  "costela_e_11": {
+   "categoria": "osso",
+   "triangulos_bruto": 4866,
+   "triangulos_final": 1702,
+   "bbox_m": {
+    "min": [
+     0.0119,
+     -0.1479,
+     -0.0811
+    ],
+    "max": [
+     0.1056,
+     -0.0342,
+     -0.0031
+    ]
+   }
+  },
+  "costela_e_12": {
+   "categoria": "osso",
+   "triangulos_bruto": 2818,
+   "triangulos_final": 1026,
+   "bbox_m": {
+    "min": [
+     0.0124,
+     -0.1446,
+     -0.0711
+    ],
+    "max": [
+     0.0808,
+     -0.0668,
+     -0.033
+    ]
+   }
+  },
+  "cartilagem_e_01": {
+   "categoria": "cartilagem",
+   "triangulos_bruto": 642,
+   "triangulos_final": 616,
+   "bbox_m": {
+    "min": [
+     0.015,
+     0.1409,
+     0.0232
+    ],
+    "max": [
+     0.0517,
+     0.1643,
+     0.0517
+    ]
+   }
+  },
+  "cartilagem_e_02": {
+   "categoria": "cartilagem",
+   "triangulos_bruto": 588,
+   "triangulos_final": 566,
+   "bbox_m": {
+    "min": [
+     0.0058,
+     0.1142,
+     0.0587
+    ],
+    "max": [
+     0.0436,
+     0.1321,
+     0.0792
+    ]
+   }
+  },
+  "cartilagem_e_03": {
+   "categoria": "cartilagem",
+   "triangulos_bruto": 604,
+   "triangulos_final": 580,
+   "bbox_m": {
+    "min": [
+     0.0086,
+     0.0865,
+     0.0723
+    ],
+    "max": [
+     0.0463,
+     0.104,
+     0.091
+    ]
+   }
+  },
+  "cartilagem_e_04": {
+   "categoria": "cartilagem",
+   "triangulos_bruto": 658,
+   "triangulos_final": 618,
+   "bbox_m": {
+    "min": [
+     0.0099,
+     0.0551,
+     0.0852
+    ],
+    "max": [
+     0.0553,
+     0.0796,
+     0.0995
+    ]
+   }
+  },
+  "cartilagem_e_05": {
+   "categoria": "cartilagem",
+   "triangulos_bruto": 1086,
+   "triangulos_final": 816,
+   "bbox_m": {
+    "min": [
+     0.0133,
+     0.0157,
+     0.0902
+    ],
+    "max": [
+     0.0776,
+     0.0593,
+     0.1099
+    ]
+   }
+  },
+  "cartilagem_e_06": {
+   "categoria": "cartilagem",
+   "triangulos_bruto": 1498,
+   "triangulos_final": 766,
+   "bbox_m": {
+    "min": [
+     0.0094,
+     -0.0184,
+     0.0861
+    ],
+    "max": [
+     0.0885,
+     0.0413,
+     0.113
+    ]
+   }
+  },
+  "cartilagem_e_07": {
+   "categoria": "cartilagem",
+   "triangulos_bruto": 2314,
+   "triangulos_final": 1050,
+   "bbox_m": {
+    "min": [
+     -0.0011,
+     -0.0534,
+     0.0718
+    ],
+    "max": [
+     0.104,
+     0.0304,
+     0.1141
+    ]
+   }
+  },
+  "clavicula_e": {
+   "categoria": "osso",
+   "triangulos_bruto": 1176,
+   "triangulos_final": 968,
+   "bbox_m": {
+    "min": [
+     0.0039,
+     0.1526,
+     -0.0447
+    ],
+    "max": [
+     0.1395,
+     0.1992,
+     0.048
+    ]
+   }
+  },
+  "esterno": {
+   "categoria": "osso",
+   "triangulos_bruto": 5568,
+   "triangulos_final": 3430,
+   "bbox_m": {
+    "min": [
+     -0.0279,
+     0.0081,
+     0.0661
+    ],
+    "max": [
+     0.0195,
+     0.1337,
+     0.1147
+    ]
+   }
+  },
+  "vertebras_t": {
+   "categoria": "osso",
+   "triangulos_bruto": 28090,
+   "triangulos_final": 9830,
+   "bbox_m": {
+    "min": [
+     -0.0417,
+     -0.106,
+     -0.0991
+    ],
+    "max": [
+     0.0319,
+     0.2209,
+     0.0022
+    ]
+   }
+  },
+  "discos_t": {
+   "categoria": "disco",
+   "triangulos_bruto": 24942,
+   "triangulos_final": 9106,
+   "bbox_m": {
+    "min": [
+     -0.0252,
+     -0.0643,
+     -0.0685
+    ],
+    "max": [
+     0.0148,
+     0.1988,
+     -0.0021
+    ]
+   }
+  },
+  "diafragma": {
+   "categoria": "musculo",
+   "triangulos_bruto": 68522,
+   "triangulos_final": 23982,
+   "bbox_m": {
+    "min": [
+     -0.1267,
+     -0.1701,
+     -0.0732
+    ],
+    "max": [
+     0.1164,
+     0.0366,
+     0.1062
+    ]
+   }
+  },
+  "traqueia": {
+   "categoria": "via",
+   "triangulos_bruto": 4996,
+   "triangulos_final": 2896,
+   "bbox_m": {
+    "min": [
+     -0.0176,
+     0.1291,
+     -0.0217
+    ],
+    "max": [
+     0.0084,
+     0.2394,
+     0.011
+    ]
+   }
+  },
+  "bronquio_principal_d": {
+   "categoria": "via",
+   "triangulos_bruto": 4468,
+   "triangulos_final": 2894,
+   "bbox_m": {
+    "min": [
+     -0.0549,
+     0.0481,
+     -0.0378
+    ],
+    "max": [
+     -0.0048,
+     0.1421,
+     -0.0006
+    ]
+   }
+  },
+  "bronquio_principal_e": {
+   "categoria": "via",
+   "triangulos_bruto": 4136,
+   "triangulos_final": 3118,
+   "bbox_m": {
+    "min": [
+     -0.004,
+     0.0649,
+     -0.0381
+    ],
+    "max": [
+     0.0679,
+     0.1408,
+     -0.0057
+    ]
+   }
+  },
+  "coracao": {
+   "categoria": "coracao",
+   "triangulos_bruto": 102802,
+   "triangulos_final": 35980,
+   "bbox_m": {
+    "min": [
+     -0.0407,
+     0.019,
+     -0.0289
+    ],
+    "max": [
+     0.0749,
+     0.1236,
+     0.0774
+    ]
+   }
+  },
+  "pulmao_d": {
+   "categoria": "pulmao",
+   "triangulos_bruto": 10625,
+   "triangulos_final": 10625,
+   "bbox_m": {
+    "min": [
+     -0.121,
+     -0.1413,
+     -0.0788
+    ],
+    "max": [
+     -0.0057,
+     0.1975,
+     0.0786
+    ]
+   }
+  },
+  "pulmao_e": {
+   "categoria": "pulmao",
+   "triangulos_bruto": 8824,
+   "triangulos_final": 8824,
+   "bbox_m": {
+    "min": [
+     -0.0003,
+     -0.1287,
+     -0.0778
+    ],
+    "max": [
+     0.121,
+     0.2,
+     0.0788
+    ]
+   }
+  },
+  "arvore_d": {
+   "categoria": "via",
+   "triangulos_bruto": 101108,
+   "triangulos_final": 35385,
+   "bbox_m": {
+    "min": [
+     -0.107,
+     -0.0856,
+     -0.0658
+    ],
+    "max": [
+     -0.0169,
+     0.1695,
+     0.0491
+    ]
+   }
+  },
+  "arvore_e": {
+   "categoria": "via",
+   "triangulos_bruto": 98666,
+   "triangulos_final": 34532,
+   "bbox_m": {
+    "min": [
+     0.0233,
+     -0.0932,
+     -0.0676
+    ],
+    "max": [
+     0.1055,
+     0.1706,
+     0.0462
+    ]
+   }
+  }
+ },
+ "coracao_segue_diafragma": 0.4,
+ "ancoras": 25937,
+ "ossos": [
+  {
+   "nome": "osso_raiz",
+   "posicao_m": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "nome": "osso_costela_d_01",
+   "posicao_m": [
+    -0.0211,
+    0.205,
+    -0.0271
+   ]
+  },
+  {
+   "nome": "osso_costela_d_02",
+   "posicao_m": [
+    -0.0212,
+    0.1905,
+    -0.034
+   ]
+  },
+  {
+   "nome": "osso_costela_d_03",
+   "posicao_m": [
+    -0.0192,
+    0.1697,
+    -0.0482
+   ]
+  },
+  {
+   "nome": "osso_costela_d_04",
+   "posicao_m": [
+    -0.0201,
+    0.153,
+    -0.0506
+   ]
+  },
+  {
+   "nome": "osso_costela_d_05",
+   "posicao_m": [
+    -0.0204,
+    0.1256,
+    -0.0599
+   ]
+  },
+  {
+   "nome": "osso_costela_d_06",
+   "posicao_m": [
+    -0.0198,
+    0.0999,
+    -0.0643
+   ]
+  },
+  {
+   "nome": "osso_costela_d_07",
+   "posicao_m": [
+    -0.0188,
+    0.0784,
+    -0.0677
+   ]
+  },
+  {
+   "nome": "osso_costela_d_08",
+   "posicao_m": [
+    -0.0182,
+    0.0495,
+    -0.063
+   ]
+  },
+  {
+   "nome": "osso_costela_d_09",
+   "posicao_m": [
+    -0.0205,
+    0.0262,
+    -0.0575
+   ]
+  },
+  {
+   "nome": "osso_costela_d_10",
+   "posicao_m": [
+    -0.0231,
+    -0.0062,
+    -0.0532
+   ]
+  },
+  {
+   "nome": "osso_costela_d_11",
+   "posicao_m": [
+    -0.0222,
+    -0.0432,
+    -0.0465
+   ]
+  },
+  {
+   "nome": "osso_costela_d_12",
+   "posicao_m": [
+    -0.0239,
+    -0.073,
+    -0.0443
+   ]
+  },
+  {
+   "nome": "osso_costela_e_01",
+   "posicao_m": [
+    0.011,
+    0.2046,
+    -0.0273
+   ]
+  },
+  {
+   "nome": "osso_costela_e_02",
+   "posicao_m": [
+    0.0108,
+    0.1915,
+    -0.0338
+   ]
+  },
+  {
+   "nome": "osso_costela_e_03",
+   "posicao_m": [
+    0.0096,
+    0.1704,
+    -0.0494
+   ]
+  },
+  {
+   "nome": "osso_costela_e_04",
+   "posicao_m": [
+    0.0094,
+    0.1531,
+    -0.0507
+   ]
+  },
+  {
+   "nome": "osso_costela_e_05",
+   "posicao_m": [
+    0.0102,
+    0.1256,
+    -0.06
+   ]
+  },
+  {
+   "nome": "osso_costela_e_06",
+   "posicao_m": [
+    0.009,
+    0.1019,
+    -0.0645
+   ]
+  },
+  {
+   "nome": "osso_costela_e_07",
+   "posicao_m": [
+    0.0086,
+    0.0793,
+    -0.0676
+   ]
+  },
+  {
+   "nome": "osso_costela_e_08",
+   "posicao_m": [
+    0.0082,
+    0.05,
+    -0.0633
+   ]
+  },
+  {
+   "nome": "osso_costela_e_09",
+   "posicao_m": [
+    0.0102,
+    0.0265,
+    -0.0572
+   ]
+  },
+  {
+   "nome": "osso_costela_e_10",
+   "posicao_m": [
+    0.0131,
+    -0.0069,
+    -0.0537
+   ]
+  },
+  {
+   "nome": "osso_costela_e_11",
+   "posicao_m": [
+    0.0147,
+    -0.0404,
+    -0.052
+   ]
+  },
+  {
+   "nome": "osso_costela_e_12",
+   "posicao_m": [
+    0.0139,
+    -0.0733,
+    -0.0447
+   ]
+  },
+  {
+   "nome": "osso_esterno",
+   "posicao_m": [
+    -0.0042,
+    0.0709,
+    0.0904
+   ]
+  },
+  {
+   "nome": "osso_diafragma",
+   "posicao_m": [
+    -0.0052,
+    0.0366,
+    0.0165
+   ]
+  }
+ ],
+ "com_pele": [
+  "cartilagem_d_01",
+  "cartilagem_d_02",
+  "cartilagem_d_03",
+  "cartilagem_d_04",
+  "cartilagem_d_05",
+  "cartilagem_d_06",
+  "cartilagem_d_07",
+  "cartilagem_e_01",
+  "cartilagem_e_02",
+  "cartilagem_e_03",
+  "cartilagem_e_04",
+  "cartilagem_e_05",
+  "cartilagem_e_06",
+  "cartilagem_e_07",
+  "diafragma",
+  "pulmao_d",
+  "pulmao_e",
+  "arvore_d",
+  "arvore_e",
+  "bronquio_principal_d",
+  "bronquio_principal_e"
+ ],
+ "pulmoes_volume": {
+  "alturas": [
+   -0.1413,
+   -0.0757,
+   -0.0581,
+   -0.0457,
+   -0.0347,
+   -0.0245,
+   -0.0144,
+   -0.0041,
+   0.0064,
+   0.0169,
+   0.0271,
+   0.0377,
+   0.0487,
+   0.0592,
+   0.0704,
+   0.0822,
+   0.0952,
+   0.1103,
+   0.1277,
+   0.1499,
+   0.2
+  ],
+  "litros": 4.2
+ },
+ "rotulos": {
+  "traqueia": [
+   -0.0049,
+   0.2212,
+   0.0089
+  ],
+  "pulmao": [
+   -0.1114,
+   -0.0031,
+   0.0262
+  ],
+  "pleura": [
+   0.1124,
+   0.039,
+   0.0127
+  ],
+  "costelas": [
+   0.1213,
+   0.0627,
+   0.0023
+  ],
+  "diafragma": [
+   -0.0403,
+   -0.0196,
+   0.1035
+  ],
+  "bases": [
+   -0.0685,
+   -0.0873,
+   0.0775
+  ]
+ },
+ "pulmoes_y": [
+  -0.1413,
+  0.2
+ ],
+ "totais": {
+  "pecas": 52,
+  "ossos": 27,
+  "triangulos_bruto": 651065,
+  "triangulos_final": 252878,
+  "kb_final": 3722
+ }
+}

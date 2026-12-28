@@ -1,0 +1,15 @@
+{
+  "name": "ventra-crf-anatomia",
+  "private": true,
+  "type": "module",
+  "description": "Gera o tórax anatômico da página (resources/js/simulador/render/modelos/torax.glb) a partir do BodyParts3D e do Human Reference Atlas. Fora do build e do CI (ADR-006 D-90).",
+  "scripts": {
+    "montar": "node montar-torax.mjs fontes ../../resources/js/simulador/render/modelos/torax.glb"
+  },
+  "dependencies": {
+    "@gltf-transform/core": "4.5.1",
+    "@gltf-transform/extensions": "4.5.1",
+    "@gltf-transform/functions": "4.5.1",
+    "meshoptimizer": "1.3.0"
+  }
+}

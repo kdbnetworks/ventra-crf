@@ -76,10 +76,15 @@ ATLAS.registrar("panorama", {
    "pasta": "resources/js/simulador/render/",
    "md": "O tórax em three.js: geometria, estúdio, luz e sombra. Desenha o estado que o `core` calcula e nunca calcula fisiologia (`D-05`).",
    "arquivos": [
-    "body.ts",
-    "stage.ts"
+    "acino.ts",
+    "estado.ts",
+    "stage.ts",
+    "torax.test.ts",
+    "torax.ts"
    ],
-   "pastas": []
+   "pastas": [
+    "modelos"
+   ]
   },
   {
    "id": "ui",
@@ -87,7 +92,9 @@ ATLAS.registrar("panorama", {
    "md": "O console de painéis: estado, coluna de volumes, espirograma, gases, cenários, controles, vistas e rótulos. Todo número da tela passa por `fmt()`, com vírgula decimal (`D-22`).",
    "arquivos": [
     "console.test.ts",
-    "console.ts"
+    "console.ts",
+    "ecg.test.ts",
+    "ecg.ts"
    ],
    "pastas": []
   },
@@ -130,6 +137,8 @@ ATLAS.registrar("panorama", {
   "docs/adrs/ADR-003.md",
   "docs/adrs/ADR-004.md",
   "docs/adrs/ADR-005.md",
+  "docs/adrs/ADR-006.md",
+  "docs/adrs/ADR-007.md",
   "docs/kb/KB-001-validacao-anatomia-3d.md",
   "docs/kb/KB-002-simulador.md",
   "docs/kb/subsidios/2026-12-28-crf-subsidios-2-covid-demografia-atipicos.md",

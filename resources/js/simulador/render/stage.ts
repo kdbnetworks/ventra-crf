@@ -1,14 +1,17 @@
-// O estúdio: fundo pêssego claro, um chão macio que recebe a sombra, GTAO sem tocar o chão, um sol quente e um
-// ambiente de caixas de luz. frame(state, cam) posiciona o corpo (body.js) e desenha um frame.
+// O estúdio: fundo pêssego claro, um chão macio que recebe a sombra, um sol quente e um ambiente de caixas de luz.
+// Desenha direto no canvas, com o MSAA dele e uma sombra, sem pós-processamento (ADR-001 D-06, ADR-006 D-96).
+// frame(state, cam) move o tórax (torax.ts) e o ácino (acino.ts) e desenha um quadro.
+// Adaptado do cessna-shared/stage.js do teardown (MIT, ver THIRD_PARTY_NOTICES.md).
 import * as THREE from 'three';
-import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
-import {GTAOPass} from 'three/addons/postprocessing/GTAOPass.js';
-import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
-import {Pass} from 'three/addons/postprocessing/Pass.js';
-import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
-import {buildBody, G, type BodyState} from './body.ts';
+import {ACINO_X, buildAcinus} from './acino.ts';
+import {ORGAOS, type BodyState, type Orgao} from './estado.ts';
+import toraxUrl from './modelos/torax.glb?url';
+import {loadTorax} from './torax.ts';
 
 const V3 = THREE.Vector3;
+/** o campo vertical da câmera no quadro de base, 1600×900 (graus) */
+const FOV = 28;
+const DEG = Math.PI / 180;
 export const COL = {bg: '#f2e6d2', ground: '#ecdcc2', shadow: '#6e4a2e'};
 
 /** A câmera de um quadro: alvo (m), azimute e elevação (rad), distância (m) e deslocamento da vista (px). */
@@ -22,10 +25,8 @@ export interface CameraPose {
   sx: number;
   sy: number;
 }
-/** O que muda entre os níveis de qualidade (ver app/live.ts). */
+/** O que muda entre os níveis de qualidade (ver app/live.ts): o lado do mapa de sombra, em texels. */
 export interface Quality {
-  samples?: number;
-  ao?: boolean;
   shadow?: number;
 }
 
@@ -33,7 +34,7 @@ const GROUND_VERT = /* glsl */ `varying vec3 vW; void main(){ vec4 w = modelMatr
 const GROUND_FRAG = /* glsl */ `uniform vec3 uG; uniform vec3 uBg; uniform vec3 uC; varying vec3 vW;
   void main(){
     float n = fract(sin(dot(floor(vW.xz * 90.0), vec2(12.9898, 78.233))) * 43758.5453);
-    // uma grelha fina de 10 cm, como papel milimétrico
+    // uma grelha fina de 10 cm, como papel milimetrado
     vec2 g = abs(fract(vW.xz * 10.0) - 0.5);
     float line = 1.0 - smoothstep(0.0, 0.03, min(g.x, g.y));
     vec3 col = uG * (0.985 + 0.03 * n);
@@ -42,8 +43,8 @@ const GROUND_FRAG = /* glsl */ `uniform vec3 uG; uniform vec3 uBg; uniform vec3 
     gl_FragColor = vec4(mix(col, uBg, smoothstep(0.9, 2.6, d)), 1.0);
   }`;
 
-export function createLungStage({canvas}: {canvas: HTMLCanvasElement}) {
-  const renderer = new THREE.WebGLRenderer({canvas, antialias: false, preserveDrawingBuffer: true, powerPreference: 'high-performance'});
+export async function createLungStage({canvas}: {canvas: HTMLCanvasElement}) {
+  const renderer = new THREE.WebGLRenderer({canvas, antialias: true, preserveDrawingBuffer: true, powerPreference: 'high-performance'});
   renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.shadowMap.enabled = true;
@@ -52,34 +53,7 @@ export function createLungStage({canvas}: {canvas: HTMLCanvasElement}) {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(COL.bg);
   scene.fog = new THREE.Fog(COL.bg, 2.2, 5.5);
-  const camera = new THREE.PerspectiveCamera(28, 16 / 9, 0.01, 40);
-  const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(4, 4, {type: THREE.HalfFloatType, samples: 8}));
-  composer.addPass(new RenderPass(scene, camera));
-  const gtao = new GTAOPass(scene, camera, 4, 4);
-  gtao.output = GTAOPass.OUTPUT.Default;
-  gtao.blendIntensity = 0.75;
-  gtao.updateGtaoMaterial({radius: 0.03, distanceExponent: 1.4, thickness: 0.4, scale: 1.0, samples: 16, distanceFallOff: 1.0, screenSpaceRadius: false});
-  gtao.updatePdMaterial({lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 16});
-  // um passe que só roda uma função: esconde e mostra o chão em volta do GTAO
-  class Toggle extends Pass {
-    fn: () => void;
-    constructor(fn: () => void) {
-      super();
-      this.needsSwap = false;
-      this.fn = fn;
-    }
-    render() {
-      this.fn();
-    }
-  }
-  const groundVis = (v: boolean) => () => {
-    ground.visible = v;
-    shade.visible = v;
-  };
-  composer.addPass(new Toggle(groundVis(false)));
-  composer.addPass(gtao);
-  composer.addPass(new Toggle(groundVis(true)));
-  composer.addPass(new OutputPass());
+  const camera = new THREE.PerspectiveCamera(FOV, 16 / 9, 0.01, 40);
 
   {
     const env = new THREE.Scene();
@@ -112,7 +86,7 @@ export function createLungStage({canvas}: {canvas: HTMLCanvasElement}) {
   sun.shadow.radius = 8;
   sun.shadow.blurSamples = 20;
   sun.shadow.bias = -0.0002;
-  sun.shadow.normalBias = 0.001;
+  sun.shadow.normalBias = 0.002; // sem isto as costelas ganham listras de sombra sobre si mesmas (KB-001)
   scene.add(sun, sun.target);
   scene.add(new THREE.HemisphereLight('#fffaf2', '#d9c6a6', 0.7));
 
@@ -133,18 +107,20 @@ export function createLungStage({canvas}: {canvas: HTMLCanvasElement}) {
   shade.receiveShadow = true;
   scene.add(shade);
 
-  const body = buildBody();
-  scene.add(body.root);
-  // um segundo chão debaixo do ácino, para a sombra dele
+  const torax = await loadTorax(toraxUrl);
+  scene.add(torax.root);
+  const acino = buildAcinus();
+  scene.add(acino.root);
   const size = {w: 1600, h: 900};
   const resize = (w: number, h: number, pr: number) => {
     size.w = w;
     size.h = h;
     renderer.setPixelRatio(pr);
     renderer.setSize(w, h, false);
-    composer.setPixelRatio(pr);
-    composer.setSize(w, h);
     camera.aspect = w / h;
+    // os 900 px de altura do quadro de base veem sempre os mesmos 28°: numa janela mais alta, o campo cresce junto,
+    // e o tórax mantém o tamanho em relação ao console (ADR-007 D-110)
+    camera.fov = (2 * Math.atan(Math.tan((FOV / 2) * DEG) * (h / 900))) / DEG;
     camera.updateProjectionMatrix();
   };
   const tmp = new V3();
@@ -152,25 +128,25 @@ export function createLungStage({canvas}: {canvas: HTMLCanvasElement}) {
   const upL = new V3().crossVectors(SUN_DIR, right);
   let texel = (2 * EXT) / sun.shadow.mapSize.x;
 
-  // cam: {tx, ty, tz, az, el, d (radianos, metros), sx, sy}
+  const desvio = {x: 0, y: 0};
   const frame = (st: BodyState, cam: CameraPose) => {
-    body.update(st);
-    const tx = cam.tx;
-    const ty = cam.ty;
-    const tz = cam.tz;
-    camera.position.set(tx + cam.d * Math.cos(cam.el) * Math.sin(cam.az), ty + cam.d * Math.sin(cam.el), tz + cam.d * Math.cos(cam.el) * Math.cos(cam.az));
-    camera.lookAt(tx, ty, tz);
-    camera.setViewOffset(size.w, size.h, -(cam.sx ?? 0), -(cam.sy ?? 0), size.w, size.h);
+    torax.update(st);
+    acino.update(st);
+    camera.position.set(cam.tx + cam.d * Math.cos(cam.el) * Math.sin(cam.az), cam.ty + cam.d * Math.sin(cam.el), cam.tz + cam.d * Math.cos(cam.el) * Math.cos(cam.az));
+    camera.lookAt(cam.tx, cam.ty, cam.tz);
+    desvio.x = -(cam.sx ?? 0);
+    desvio.y = -(cam.sy ?? 0);
+    camera.setViewOffset(size.w, size.h, desvio.x, desvio.y, size.w, size.h);
     camera.updateMatrixWorld();
-    groundMat.uniforms.uC.value.set(tx, 0, tz);
+    groundMat.uniforms.uC.value.set(cam.tx, 0, cam.tz);
     // a sombra segue o alvo (o tórax ou o ácino), com os texels alinhados para não tremer
-    tmp.set(st.acinus ? G.acinusX : 0, 0, 0);
+    tmp.set(st.acinus ? ACINO_X : 0, 0, 0);
     const rr = Math.round(tmp.dot(right) / texel) * texel;
     const uu = Math.round(tmp.dot(upL) / texel) * texel;
     sun.target.position.copy(right).multiplyScalar(rr).addScaledVector(upL, uu).addScaledVector(SUN_DIR, tmp.dot(SUN_DIR));
     sun.position.copy(sun.target.position).addScaledVector(SUN_DIR, 3);
     sun.target.updateMatrixWorld();
-    composer.render();
+    renderer.render(scene, camera);
   };
   const pv = new V3();
   const project = (x: number, y: number, z: number): [number, number] | null => {
@@ -178,19 +154,59 @@ export function createLungStage({canvas}: {canvas: HTMLCanvasElement}) {
     if (pv.z > 1) return null;
     return [(pv.x * 0.5 + 0.5) * size.w, (-pv.y * 0.5 + 0.5) * size.h];
   };
-  const setQuality = ({samples, ao, shadow: sh}: Quality) => {
-    if (samples !== undefined)
-      for (const t of [composer.renderTarget1, composer.renderTarget2]) {
-        t.samples = samples;
-        t.dispose();
-      }
-    if (ao !== undefined) gtao.enabled = ao;
-    if (sh !== undefined) {
-      sun.shadow.mapSize.set(sh, sh);
-      sun.shadow.map?.dispose();
-      sun.shadow.map = null;
-      texel = (2 * EXT) / sh;
-    }
+  const setQuality = ({shadow: sh}: Quality) => {
+    if (sh === undefined) return;
+    sun.shadow.mapSize.set(sh, sh);
+    sun.shadow.map?.dispose();
+    sun.shadow.map = null;
+    texel = (2 * EXT) / sh;
   };
-  return {renderer, scene, camera, body, composer, gtao, sun, resize, frame, project, size, setQuality};
+  // o órgão sob um ponto do quadro (px), com a câmera e a pose do último quadro (ADR-007 D-113). Um quadro de 1×1
+  // px só com o tórax, cada órgão numa cor: a GPU faz o esqueleto e o corte como no quadro visível, em poucos ms. As
+  // peças ocultas ou quase transparentes (o vidro, a caixa no vidro, os órgãos fora do isolado) não entram.
+  const alvo = new THREE.WebGLRenderTarget(1, 1);
+  const px = new Uint8Array(4);
+  const corFundo = new THREE.Color();
+  const idMat = ORGAOS.map((_, i) => new THREE.MeshBasicMaterial({color: new THREE.Color((i + 1) * 30 / 255, 0, 0), toneMapped: false}));
+  const pick = (x: number, y: number): Orgao | null => {
+    const guarda: [THREE.Mesh, THREE.Material | THREE.Material[], boolean][] = [];
+    for (const m of torax.meshes) {
+      const mat = m.material as THREE.MeshStandardMaterial;
+      guarda.push([m, m.material, m.visible]);
+      if (!m.visible || mat.opacity < 0.3) m.visible = false;
+      else {
+        const id = idMat[ORGAOS.indexOf(m.userData.orgao as Orgao)];
+        id.clippingPlanes = mat.clippingPlanes;
+        id.side = mat.side;
+        m.material = id;
+      }
+    }
+    const fora = scene.children.filter((o) => o !== torax.root && o.visible);
+    for (const o of fora) o.visible = false;
+    const auto = renderer.shadowMap.autoUpdate;
+    const fundo = scene.background;
+    renderer.shadowMap.autoUpdate = false;
+    scene.background = null;
+    camera.setViewOffset(size.w, size.h, desvio.x + x, desvio.y + y, 1, 1);
+    renderer.setRenderTarget(alvo);
+    renderer.getClearColor(corFundo);
+    const alfaFundo = renderer.getClearAlpha();
+    renderer.setClearColor(0x000000, 0);
+    renderer.clear();
+    renderer.render(scene, camera);
+    renderer.readRenderTargetPixels(alvo, 0, 0, 1, 1, px);
+    renderer.setRenderTarget(null);
+    renderer.setClearColor(corFundo, alfaFundo);
+    camera.setViewOffset(size.w, size.h, desvio.x, desvio.y, size.w, size.h);
+    scene.background = fundo;
+    renderer.shadowMap.autoUpdate = auto;
+    for (const o of fora) o.visible = true;
+    for (const [m, mat, v] of guarda) {
+      m.material = mat;
+      m.visible = v;
+    }
+    const i = Math.round(px[0] / 30) - 1;
+    return px[3] > 0 && i >= 0 && i < ORGAOS.length ? ORGAOS[i] : null;
+  };
+  return {renderer, scene, camera, torax, acino, sun, resize, frame, project, pick, size, setQuality};
 }
