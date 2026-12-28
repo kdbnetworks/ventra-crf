@@ -3,3 +3,7 @@ node_modules/
 teardown-out/
 out/
 *.log
+
+# protótipos: os arquivos baixados das fontes e as saídas brutas ficam fora do git (o script os refaz)
+spikes/*/fontes/
+spikes/*/saida/*-bruto.glb

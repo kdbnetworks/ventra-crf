@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Protótipo · anatomia 3D</title>
+<style>
+html,body{margin:0;height:100%;background:#f2e6d2;color:#2a2521;font:12px/1.4 system-ui,sans-serif;overflow:hidden}
+#hud{position:fixed;left:12px;top:12px;background:rgba(252,249,244,.92);border:1px solid #eadfcd;border-radius:6px;padding:10px 12px;max-width:360px}
+#hud b{font-weight:600}
+#hud .m{font-family:ui-monospace,monospace}
+#cred{position:fixed;right:12px;bottom:10px;font-size:10px;color:#7d7266;text-align:right}
+</style>
+<script type="importmap">
+{"imports":{
+  "three":"./ferramentas/node_modules/three/build/three.module.js",
+  "three/addons/":"./ferramentas/node_modules/three/examples/jsm/"
+}}
+</script>
+</head>
+<body>
+<div id="hud">
+  <b>Protótipo de anatomia 3D</b> · respiração movida pelo <span class="m">lung.js</span> do CRF<br>
+  <span id="estado" class="m">carregando…</span><br>
+  Teclas: <span class="m">1</span> frente · <span class="m">2</span> lado · <span class="m">3</span> três quartos · <span class="m">P</span> pulmões on/off · <span class="m">C</span> capacidade vital
+</div>
+<div id="cred">Esqueleto, diafragma, traqueia e coração: BodyParts3D, © DBCLS, CC BY 4.0.<br>Pulmões e brônquios: Human Reference Atlas, HuBMAP, CC BY 4.0 (doi:10.48539/HBM532.KLZD.394).</div>
+<script type="module" src="./prototipo.js"></script>
+</body>
+</html>

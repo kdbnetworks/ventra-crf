@@ -9,6 +9,23 @@ licenças abaixo acompanham cada cópia dela: `tools/build.mjs` grava este arqui
 | [three.js](https://github.com/mrdoob/three.js) 0.186.1 | motor 3D e pós-processamento (EffectComposer, GTAOPass) no HTML | MIT |
 | [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) (@fontsource 5.3.0) | fonte embutida em base64 | SIL OFL 1.1 |
 | [Inter](https://github.com/rsms/inter) (@fontsource-variable 5.3.0) | fonte embutida em base64 | SIL OFL 1.1 |
+| [BodyParts3D](https://dbarchive.biosciencedbc.jp/en/bodyparts3d/) 4.0 | protótipo `spikes/anatomia-3d/saida/torax.glb`: costelas, cartilagens, esterno, vértebras, diafragma, traqueia, brônquios principais, coração | CC BY 4.0 |
+| [Human Reference Atlas](https://humanatlas.io/3d-reference-library), Lung male v1.4 | protótipo `spikes/anatomia-3d/saida/torax.glb`: pulmões e árvore brônquica intrapulmonar | CC BY 4.0 |
+
+## Modelos anatômicos do protótipo (`spikes/anatomia-3d`)
+
+Licença: [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/).
+
+- **BodyParts3D**, © The Database Center for Life Science licensed under CC Attribution 4.0 International.
+  Conjunto *part-of*, release 4.0, 99 % de redução de polígonos.
+- **3D Reference Organ for Lung, Male v1.4**, HuBMAP (Kristen Browne, Heidi Schlehlein; Katy Börner),
+  doi:[10.48539/HBM532.KLZD.394](https://doi.org/10.48539/HBM532.KLZD.394), a partir do Visible Human Male
+  da National Library of Medicine.
+
+Alterações feitas em `ferramentas/scripts/montar-torax.mjs`: peças escolhidas e agrupadas, convertidas de
+milímetros com z para cima para metros com y para cima, os pulmões do HRA reescalados para caber no espaço
+pulmonar do BodyParts3D (escala 0,93 · 1,49 · 0,83), e o conjunto simplificado, quantizado e comprimido com
+meshopt.
 
 ## teardown
 
