@@ -2,9 +2,9 @@
 
 **Abrir no navegador: https://kdbnetworks.github.io/ventra-crf/**
 
-Página única e offline (`reserva-funcional-respiratoria.html`, ~800 KB): abra pelo link acima ou baixe o arquivo e
-abra no navegador, sem instalar nada. Construída com o [teardown](https://github.com/elvarofficial/teardown) (three.js + console de painéis + tour
-automático).
+Uma página única que funciona sem rede (~800 KB): abra pelo link acima, ou salve a página e abra o arquivo no
+navegador, sem instalar nada. Nasceu com o [teardown](https://github.com/elvarofficial/teardown) (three.js, console
+de painéis e tour automático) e hoje é TypeScript dentro de uma aplicação Laravel.
 
 É material de estudo de fisiologia respiratória: não serve para avaliar pacientes nem para orientar condutas clínicas.
 
@@ -38,34 +38,42 @@ A qualidade se ajusta sozinha pelo custo medido de cada quadro. `?q=0`, `?q=1` o
 
 Didáticos, adulto ~70 kg (West, Nunn, Lumb). Não substituem equações de referência por sexo/idade/estatura.
 
-## Reconstruir / iterar
+## Desenvolver
 
-Testado com Node 24. O teardown fica ao lado deste repositório, em `../teardown` (outro lugar com
-`TEARDOWN=/caminho`). Uma vez, na pasta que contém `ventra-crf`:
-
-```bash
-git clone https://github.com/elvarofficial/teardown && cd teardown && git config core.autocrlf false && npm install --ignore-scripts
-```
-
-Depois de mexer em `src/`, na raiz deste repositório:
+Precisa de PHP 8.4 com Composer (o [Laravel Herd](https://herd.laravel.com) traz os dois) e de Node 24 ou mais novo.
 
 ```bash
-node tools/build.mjs
+composer install && npm install
+cp .env.example .env && php artisan key:generate
+composer run dev
 ```
 
-O script copia `src/pulmao-live` para o teardown, roda o build e grava `reserva-funcional-respiratoria.html` com
-`lang="pt-BR"`, o título da página (o teardown escreveria `en` e `pulmao-live`) e, no fim, o `LICENSE` e o
-`THIRD_PARTY_NOTICES.md`.
+O `composer run dev` sobe o Laravel e o Vite juntos; o simulador fica na raiz da aplicação (`/`). Outros comandos:
 
-Arquivos em `src/pulmao-live/`: `lung.js` (modelo, sem three.js) · `body.js` (geometria) · `stage.js` (estúdio) ·
-`console.js` (painéis) · `live.js` (página, tour, controles) · `main.js`. Números na tela passam por `fmt()` do
-`console.js` (vírgula decimal, sinal de menos tipográfico).
+| Comando | O que faz |
+| --- | --- |
+| `npm run check` | verifica os tipos (TypeScript em modo `strict`) e roda os testes do modelo (Vitest) |
+| `php artisan test` | testes da aplicação Laravel |
+| `npm run build:offline` | gera a página offline num arquivo só em `dist/offline/index.html`, com fontes e licenças embutidas |
+| `npm run build` | build dos assets da aplicação Laravel |
 
-O [HANDOFF.md](HANDOFF.md) guarda as decisões de modelo, o estado da revisão e as pendências. Leia antes de mexer no
-código.
+A cada push, o GitHub Actions roda os tipos, os testes e o build; no `main`, publica a página offline no GitHub
+Pages.
+
+O simulador fica em `resources/js/simulador/`, em camadas: `core/` (a fisiologia, sem three.js, testada no Node),
+`render/` (o tórax em three.js), `ui/` (o console), `app/` (a página: tour, qualidade, eventos) e `kit/` (peças
+vindas do teardown). As setas só descem: o `core` não importa nada de fora. Números na tela passam por `fmt()`
+(vírgula decimal, sinal de menos tipográfico).
+
+## Documentação
+
+Está em [`docs/`](docs/README.md), no padrão da casa: **ADR** é decisão, **KB** é estado e medição, **spec** é o
+que vai ser construído e **DT** é débito registrado. Antes de mexer no modelo, leia o
+[KB-002](docs/kb/KB-002-simulador.md) e a [ADR-002](docs/adrs/ADR-002.md): cada número do modelo tem teste, e mudar
+um deles pede ADR nova.
 
 ## Licença
 
 MIT © 2026 KDB Networks ([LICENSE](LICENSE)). A página embute three.js e o kit do teardown (MIT) e as fontes
-JetBrains Mono e Inter (SIL OFL 1.1); os avisos estão em [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) e no fim do
-próprio HTML.
+JetBrains Mono e Inter (SIL OFL 1.1); o protótipo de anatomia usa modelos do BodyParts3D e do Human Reference Atlas
+(CC BY 4.0). Os avisos estão em [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) e no fim do próprio HTML.

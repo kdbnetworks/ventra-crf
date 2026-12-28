@@ -93,8 +93,11 @@ instalado** e não foi necessário. Os downloads ficam em `spikes/anatomia-3d/fo
 Na pasta `spikes/anatomia-3d/`:
 
 ```bash
-cd ferramentas && npm install --ignore-scripts && node scripts/montar-torax.mjs ../fontes ../saida
+cd ferramentas && npm install --ignore-scripts && node scripts/montar-torax.mjs ../fontes ../saida && node scripts/modelo-js.mjs
 ```
+
+O `modelo-js.mjs` gera `saida/lung.js` a partir de `resources/js/simulador/core/lung.ts`, tirando só os tipos
+(o navegador não executa TypeScript e o protótipo roda sem build).
 
 Os quatro arquivos de `fontes/` vêm dos endereços da §2 (`partof_BP3D_4.0_obj_99.zip` extraído em
 `fontes/bp3d/`, `partof_element_parts.txt`, `partof_parts_list_e.txt` e `3d-vh-m-lung.glb`). Para ver,

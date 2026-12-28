@@ -1,0 +1,14 @@
+# docs/ — mapa
+
+Documentação do Ventra CRF, no mesmo padrão dos outros projetos da casa: **ADR** é intenção, **KB** é estado,
+**spec** é especificação, **DT** é débito registrado. Números de decisão e de débito nunca se reutilizam.
+
+| Onde | O que tem | Comece por |
+| --- | --- | --- |
+| [`kb/`](kb/) | O que existe e o que foi medido | [KB-002](kb/KB-002-simulador.md), o simulador hoje |
+| [`adrs/`](adrs/) | Decisões, numeradas `D-NN` | [ADR-002](adrs/ADR-002.md), as decisões do modelo; [ADR-001](adrs/ADR-001.md), a anatomia 3D; [ADR-003](adrs/ADR-003.md), a plataforma |
+| [`specs/`](specs/) | O que vai ser construído e como | [spec-drivers](specs/spec-drivers.md), valores com fonte e revisão de especialista |
+| [`DEBITOS-TECNICOS.md`](DEBITOS-TECNICOS.md) | O livro dos `DT-NN`: o que está torto e ficou para depois | o quadro, por prioridade |
+| [`INDICE-DECISOES.md`](INDICE-DECISOES.md) | Que faixa de `D-NN` pertence a qual ADR | antes de abrir uma ADR nova |
+
+Para mexer no código: leia o KB-002 e a ADR-002 antes, depois o `resources/js/simulador/core/lung.ts`.
