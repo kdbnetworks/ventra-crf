@@ -15,7 +15,7 @@
 | `D-01`–`D-06` | A anatomia real entra sem trocar de motor | [ADR-001](adrs/ADR-001.md) | **ratificada 28/12/2026** |
 | `D-07`–`D-23` | As decisões do modelo, de 08 a 16/11/2026 | [ADR-002](adrs/ADR-002.md) | **registro retroativo 28/12/2026**; cada decisão vale desde a data dela |
 | `D-24`–`D-29` | — | ADR-002 | livres; não usados |
-| `D-30`–`D-38` | A plataforma no padrão da casa | [ADR-003](adrs/ADR-003.md) | **proposta 28/12/2026**, a ratificar |
+| `D-30`–`D-38` | A plataforma no padrão da casa | [ADR-003](adrs/ADR-003.md) | **ratificada 28/12/2026** |
 | `D-39`–`D-49` | — | ADR-003 | livres; não usados |
 
 ## Revogadas
