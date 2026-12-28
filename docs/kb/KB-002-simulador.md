@@ -16,19 +16,21 @@ A estrutura de pastas abaixo é a da plataforma no padrão da casa (ADR-003). An
 
 | Onde | O que é |
 | --- | --- |
-| `resources/js/simulador/core/lung.ts` | **O modelo.** Sem three.js. Um compartimento: `R·Q = Pmus + PEEP − Prs(V)`, `Prs = PL + Pcw`. CRF por bissecção de `Prs(V) = PEEP`. Cenários como parâmetros. Gases alveolares (balanço de massa, espaço morto 150 mL, reservatório de O₂ na Hb ~1 L, reservatório corporal de CO₂ ~40 L eq.). Capacidade de fechamento `CC = RV + 0,25 + 0,019·(idade−20) + CCadd`. Laplace e tensão com e sem surfactante. Controlador de esforço (`ampK`) que mantém o VT alvo. |
-| `resources/js/simulador/core/lung.test.ts` | Testes do modelo (Vitest), com os números de conferência da §2. |
-| `resources/js/simulador/core/drivers/` | **Os drivers** ([ADR-004](../adrs/ADR-004.md)). O catálogo de subsídios (`dados/crf-drivers-v0.2.json`), tipado; as equações de referência (Lessa, Neder, DALFUMAT, Ibáñez; o GLI aparece sem calcular) com faixa, R² e motivo quando não se aplicam; o V0cw derivado da CRF de referência. Testados, ainda fora da página. |
+| `resources/js/simulador/core/lung.ts` | **O modelo.** Sem three.js. Um compartimento: `R·Q = Pmus + PEEP − Prs(V)`, `Prs = PL + Pcw`. CRF por bissecção de `Prs(V) = PEEP`. Cenários como parâmetros. Gases alveolares (balanço de massa, espaço morto 150 mL, reservatório de O₂ na Hb ~1 L, reservatório corporal de CO₂ ~40 L eq.). Capacidade de fechamento `CC = CC20 + CCk·(idade − 20) + CCadd`, com a reta de cada caso em `cenarios.ts` (`D-59`). `createLung(tabela, cenário)` recebe a tabela do caso; `setTabela()` troca de caso. Laplace e tensão com e sem surfactante. Controlador de esforço (`ampK`) que mantém o VT alvo. |
+| `resources/js/simulador/core/lung.test.ts` | Testes do modelo (Vitest), com os números de conferência da §2, nos cenários do homem de referência. |
+| `resources/js/simulador/core/cenarios.ts` | **Os cenários** ([ADR-004](../adrs/ADR-004.md), `D-55`–`D-62`). Os dois casos da página (homem 30 anos e 1,75 m; mulher 30 anos e 1,62 m), os volumes de Lessa 2021, a reta da capacidade de fechamento (65 anos sentado, 44 deitado) e `cenariosDoCaso()`, que monta os oito cenários com o V0cw calculado. O comentário de cada cenário diz a fonte de cada número ou «sem fonte». `cenarios.test.ts` confere as regras. |
+| `resources/js/simulador/core/drivers/` | **Os drivers** ([ADR-004](../adrs/ADR-004.md)). O catálogo de subsídios (`dados/crf-drivers-v0.2.json`), tipado; as equações de referência (Lessa, Neder, DALFUMAT, Ibáñez; o GLI aparece sem calcular) com faixa, R² e motivo quando não se aplicam; o V0cw derivado da CRF de referência. Testados; a página usa a Lessa e o V0cw por meio de `cenarios.ts`. |
 | `resources/js/simulador/render/body.ts` | Geometria procedural: coluna, esterno, 10 pares de costelas (tubos), 2 pulmões torneados, cúpula do diafragma, árvore brônquica recursiva (7 gerações), ácino ampliado em `x = 1,6 m`. `update(state)` posiciona tudo. O material do pulmão acinzenta as bases fechadas pela altura. |
 | `resources/js/simulador/render/stage.ts` | Estúdio: fundo pêssego, chão com grelha, sombras VSM 4096, oclusão ambiente (GTAO, fora do chão), ambiente PMREM. Adaptado do `cessna-shared/stage.js` do teardown (MIT). |
-| `resources/js/simulador/ui/console.ts` | Painéis em 1600×900: estado e coluna de volumes, espirograma de 20 s, gases, cenários, controles (4 botões e 2 controles deslizantes), vistas, exibição, nota do cenário, curva P-V e mola dupla, rótulos com guias, cursor do tour. |
+| `resources/js/simulador/ui/console.ts` | Painéis em 1600×900: estado e coluna de volumes, espirograma de 20 s, gases, cenários, controles (homem ou mulher, 3 manobras e 2 controles deslizantes), vistas, exibição, nota do cenário, curva P-V e mola dupla, rótulos com guias, cursor do tour. |
 | `resources/js/simulador/app/live.ts` | A página: integra o modelo em tempo real (`L.step(dt, cmd)`), câmera por vistas com órbita e zoom, tiers de qualidade (`?q=0..2`), tour automático de 116 s (`SCRIPT`), retomada após 25 s sem mexer, teclas, `window.LIVE` para automação. |
 | `resources/js/simulador/main.ts` | Entrada: `runLive()`. |
 | `resources/js/simulador/kit/` | As peças do kit do teardown que a página usa, trazidas para cá com a licença MIT: `warm.ts` (aquecimento dos shaders), o `rng` do `util.ts` e, em `base.css`, o trecho do `style.css` que a página usa. `fonts.ts` embute o subconjunto latino da JetBrains Mono e da Inter. |
 | `dist/offline/index.html` | A página única e offline, gerada por `npm run build:offline` (Vite, arquivo único). É o que o GitHub Pages publica, por um fluxo do GitHub Actions. |
 | `tools/shot.mjs` | Revisão por quadros: abre a página no Chrome via Playwright, executa passos e tira capturas (§3). |
 | `deploy/deploy.sh` | O deploy em crf.ventra.life, no molde do Insights; pasta e dono do site vêm do ambiente ([ADR-005](../adrs/ADR-005.md)). Ainda não rodou no servidor. |
-| `tools/proposta-cenarios.ts` | A tabela de antes e depois da ADR-004 §3: cada cenário refeito a partir da referência. `node tools/proposta-cenarios.ts`. |
+| `tools/tabela-cenarios.ts` | A tabela dos oito cenários nos dois casos (CPT, VR, CRF, CI, VRE, Crs, V0cw, capacidade de fechamento e os tempos da apneia fora da tela), em Markdown. `node tools/tabela-cenarios.ts`. |
+| `docs/atlas/`, `tools/atlas/` | O Atlas do CRF: página estática (abre por `file://`) com panorama, débitos, decisões, documentos, drivers e glossário. `gerar.mjs` compila `docs/atlas/dados/` dos documentos e do catálogo; `textos.mjs` guarda os textos fixos; `fumaca.mjs` confere que nada ficou de fora, que os links resolvem e que os dados estão em dia. Sai no Pages em `/atlas/`. |
 | `LICENSE`, `THIRD_PARTY_NOTICES.md` | MIT © 2026 Julia Rufino e KDB Networks; avisos do teardown, do three.js, das fontes e dos modelos anatômicos do protótipo. |
 
 Na raiz fica a aplicação Laravel 13; a rota `/` serve o simulador pelo Vite.
@@ -85,6 +87,22 @@ fechadas 1 % (56 s); SDRA com PEEP 10, VT 0,40 L e 19 % fechadas (77,5 s); o cur
 (`D-19`). O cursor está sobre o botão em todos os 31 cliques de botão do tour (conferido no Node com a mesma
 conta do `cursorAt`).
 
+### 28/12/2026 · cenários pela referência, homem e mulher, sem apneia na tela
+
+Conferido no Node (`node tools/tabela-cenarios.ts`, tabelas na [ADR-004](../adrs/ADR-004.md) §3): no homem, a CRF
+dos oito cenários vai de 3,32 L (normal) a 5,45 L (DPOC) e 1,42 L (SDRA). A capacidade de fechamento cruza a CRF
+aos 65 anos sentado e aos 44 deitado, nos dois casos. A DPOC fica com CI 2,26 L, menor que a do normal. Em
+repouso, a atelectasia tem 29 % das unidades fechadas no homem e 39 % na mulher; com PEEP 10, nenhuma.
+
+Revisado no navegador, a 1600×900, na página offline:
+- os oito cenários nos dois casos;
+- as notas, que ocupam quatro linhas no painel 08;
+- o rodapé, com a autoria centrada no vão (80 e 93 px antes do ajuste para 955 px);
+- o tour inteiro, com MULHER aos 99 s e HOMEM aos 104,5 s, sob pré-O₂.
+
+A troca de caso faz o volume saltar junto com a CRF (3,33 → 2,41 L), com a PaCO₂ em 37,5 mmHg e o VT real em
+0,48 L depois de assentar. O console não registrou erro.
+
 ## §3 · Como revisar por quadros
 
 A regra herdada do teardown: revisar olhando quadros, nunca declarar pronto sem ler as capturas.
@@ -99,8 +117,8 @@ Q=0 node tools/shot.mjs dist/offline/index.html out/rev wait:3 press:labels sim:
   press:vidro press:arvore sim:5 snap wait:1 shot:arvore press:sdra press:corte set:peep=10 sim:30 snap wait:1 shot:sdra
 ```
 
-Chaves de botão: cenários `normal supino obeso gestante anestesia atelectasia dpoc sdra` · ações
-`cv apneia preox surf` · vistas `hero frente lado arvore diafragma alveolo` (o botão de `hero` diz GERAL) ·
+Chaves de botão: cenários `normal supino obeso gestante anestesia atelectasia dpoc sdra` · casos `homem mulher` ·
+ações `cv preox surf` · vistas `hero frente lado arvore diafragma alveolo` (o botão de `hero` diz GERAL) ·
 exibição `labels vidro corte costelas orbit`. `window.LIVE` expõe `L` (modelo), `cmd`, `cam`, `press()`,
 `snap()`, `startTour()`, `takeOver()`, `tier`, `ceiling` e `cost`.
 

@@ -13,6 +13,10 @@ grava a licença do projeto e este arquivo no fim do HTML.
 | [BodyParts3D](https://dbarchive.biosciencedbc.jp/en/bodyparts3d/) 4.0 | protótipo `spikes/anatomia-3d/saida/torax.glb`: costelas, cartilagens, esterno, vértebras, diafragma, traqueia, brônquios principais, coração | CC BY 4.0 |
 | [Human Reference Atlas](https://humanatlas.io/3d-reference-library), Lung male v1.4 | protótipo `spikes/anatomia-3d/saida/torax.glb`: pulmões e árvore brônquica intrapulmonar | CC BY 4.0 |
 
+O Atlas do CRF (`docs/atlas/`, publicado em `/atlas/` no GitHub Pages) também embute o subconjunto latino da
+JetBrains Mono (400, 600 e 700) e da Inter, como arquivos `.woff2` em `docs/atlas/fontes/`, sob as mesmas licenças
+abaixo.
+
 ## Modelos anatômicos do protótipo (`spikes/anatomia-3d`)
 
 Licença: [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/).

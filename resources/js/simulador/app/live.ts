@@ -1,7 +1,8 @@
 // A página que se conduz: o modelo (lung.js) integrado em tempo real, o tórax (body.js) no estúdio (stage.js) sob o
-// console (console.js). Cenários, manobras, PEEP e idade; seis vistas, os modos de exibição, uma órbita que se
+// console (console.js). O caso (homem ou mulher), cenários, manobras, PEEP e idade; seis vistas, os modos de exibição, uma órbita que se
 // arrasta e um zoom na roda. Deixada em paz, a página percorre um roteiro com o cursor do operador; qualquer clique,
 // arrasto, roda ou tecla entrega o controle ao visitante, e 25 s de mãos paradas o devolvem ao tour.
+import {CASO_KEYS, TABELAS, type CasoKey} from '../core/cenarios.ts';
 import {createLung, laplace, SCEN_KEYS, tension, volumes, type Command, type ScenarioKey} from '../core/lung.ts';
 import {warmComposer} from '../kit/warm.ts';
 import {G} from '../render/body.ts';
@@ -102,10 +103,11 @@ export const SCRIPT: [number, ScriptAction][] = [
   [82.2, {btn: 'surf'}],
   [89.2, {btn: 'surf'}],
   [91.2, {btn: 'hero'}],
+  // o caso: com pré-O₂, o O₂ guardado na CRF; a mulher de referência tem CRF menor e guarda menos
   [91.9, {btn: 'normal'}],
   [92.7, {btn: 'preox'}],
-  [96.2, {btn: 'apneia'}],
-  [106.2, {btn: 'apneia'}],
+  [99.0, {btn: 'mulher'}],
+  [104.5, {btn: 'homem'}],
   [107.0, {btn: 'preox'}],
   [108.2, {btn: 'orbit'}],
 ];
@@ -217,7 +219,8 @@ export function runLive() {
 
   // ------------------------------------------------------------ estado
   let T = 0;
-  const L = createLung('normal');
+  let caso: CasoKey = 'homem';
+  const L = createLung(TABELAS[caso], 'normal');
   const cmd: Command = {peep: 0, age: 30, preox: false, surf: true, mode: 'tidal'};
   L.S.V = volumes(L.S.p, 0, 30).CRF;
   let view: View = 'hero';
@@ -233,7 +236,8 @@ export function runLive() {
   };
   const pulse = (k: ButtonKey) => (ring = {t: T, x: ui.spots[k][0], y: ui.spots[k][1]});
   const reset = () => {
-    L.setScenario('normal');
+    caso = 'homem';
+    L.setTabela(TABELAS[caso], 'normal');
     Object.assign(cmd, {peep: 0, age: 30, preox: false, surf: true, mode: 'tidal'});
     L.S.V = volumes(L.S.p, 0, 30).CRF;
     L.S.FA = 0.137;
@@ -257,12 +261,14 @@ export function runLive() {
         cmd.mode = 'vc';
       }
     },
-    apneia() {
-      if (cmd.mode === 'apneia') cmd.mode = 'tidal';
-      else {
-        L.startApnea();
-        cmd.mode = 'apneia';
-      }
+    // trocar de caso é trocar de pessoa, não uma transição fisiológica: o volume salta junto com a CRF, para a
+    // troca não aparecer como uma inspiração ou expiração no espirograma nem diluir os gases alveolares
+    caso(k: CasoKey) {
+      const d = volumes(TABELAS[k][L.S.key], cmd.peep, cmd.age).CRF - volumes(L.S.p, cmd.peep, cmd.age).CRF;
+      for (const v of ['V', 'Vmin', 'Vmax', 'lastMin', 'lastMax', 'endExp'] as const) L.S[v] += d;
+      caso = k;
+      L.setTabela(TABELAS[k]);
+      cmd.mode = 'tidal';
     },
     preox() {
       cmd.preox = !cmd.preox;
@@ -282,6 +288,7 @@ export function runLive() {
   };
   const press = (key: ButtonKey) => {
     if (isIn(SCEN_KEYS, key)) act.scenario(key);
+    else if (isIn(CASO_KEYS, key)) act.caso(key);
     else if (isIn<Action>(ACTIONS, key)) act[key]();
     else if (isIn<View>(VIEWS, key)) act.view(key);
     else if (isIn<Display>(DISPLAY, key)) act.display(key);
@@ -392,7 +399,7 @@ export function runLive() {
   addEventListener('keydown', (e) => {
     if (e.altKey || e.ctrlKey || e.metaKey) return;
     const key = e.key.toLowerCase();
-    const map: Record<string, ButtonKey> = {1: 'hero', 2: 'frente', 3: 'lado', 4: 'arvore', 5: 'diafragma', 6: 'alveolo', v: 'cv', a: 'apneia', o: 'preox', s: 'surf', r: 'labels', g: 'vidro', c: 'corte', k: 'costelas', b: 'orbit', n: 'normal', d: 'dpoc', t: 'atelectasia'};
+    const map: Record<string, ButtonKey> = {1: 'hero', 2: 'frente', 3: 'lado', 4: 'arvore', 5: 'diafragma', 6: 'alveolo', v: 'cv', h: 'homem', m: 'mulher', o: 'preox', s: 'surf', r: 'labels', g: 'vidro', c: 'corte', k: 'costelas', b: 'orbit', n: 'normal', d: 'dpoc', t: 'atelectasia'};
     const k = map[key];
     if (!k) return;
     takeOver();
@@ -477,11 +484,10 @@ export function runLive() {
       const rk = Math.max(0, 1 - (T - ring.t) / 0.55);
       cursor = {x: -99, y: -99, press: false, ring: rk, ringX: ring.x, ringY: ring.y};
     }
-    // o modelo avança; uma manobra acabada volta à respiração corrente; a apneia termina sozinha na dessaturação
+    // o modelo avança; uma manobra acabada volta à respiração corrente
     const mode = L.step(dt, cmd);
     if (mode === 'done') cmd.mode = 'tidal';
     const m = L.read(cmd);
-    if (cmd.mode === 'apneia' && m.SaO2 < 0.85) cmd.mode = 'tidal';
 
     // câmera
     const since = T - viewAt0;
@@ -514,7 +520,7 @@ export function runLive() {
       if (c.name === 'PLEURA') sub = `ESPAÇO VIRTUAL · Ppl ≈ ${fmt(m.Ppl, 1)} cmH₂O AGORA`;
       return {...c, sub, at, o: lab};
     });
-    ui.update({m, mode: cmd.mode, apnea: cmd.mode === 'apneia', preox: cmd.preox, surf: cmd.surf, peep: cmd.peep, age: cmd.age, view, display: Object.fromEntries(DISPLAY.map((x) => [x, disp[x].on])) as Record<Display, number>, callouts, cursor});
+    ui.update({m, mode: cmd.mode, caso, preox: cmd.preox, surf: cmd.surf, peep: cmd.peep, age: cmd.age, view, display: Object.fromEntries(DISPLAY.map((x) => [x, disp[x].on])) as Record<Display, number>, callouts, cursor});
     if (tourChip.classList.contains('on') !== AP.on || !tourChip.firstChild) {
       tourChip.classList.toggle('on', AP.on);
       tourChip.innerHTML = AP.on ? '<i></i>TOUR AUTOMÁTICO · CLIQUE PARA ASSUMIR' : '▶ RETOMAR O TOUR';

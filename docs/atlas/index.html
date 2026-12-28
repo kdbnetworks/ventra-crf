@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas do CRF</title>
+<meta name="description" content="Atlas do Ventra CRF, o simulador da reserva funcional respiratória: panorama, débitos técnicos, decisões, documentos, drivers e glossário, compilados dos documentos do repositório.">
+<meta name="color-scheme" content="light">
+<link rel="stylesheet" href="atlas.css">
+</head>
+<body>
+<a class="pular" href="#folha">Ir para o conteúdo</a>
+
+<header class="topo">
+  <a class="marca" href="#/panorama" aria-label="Atlas do CRF, panorama">
+    <span class="marca-bloco" aria-hidden="true"></span>
+    <span class="marca-nome">Atlas do CRF</span>
+    <span class="marca-sub">Ventra CRF · reserva funcional respiratória</span>
+  </a>
+  <div class="busca" role="search">
+    <label class="vh" for="busca">Buscar no Atlas</label>
+    <input id="busca" type="search" autocomplete="off" spellcheck="false" placeholder="Buscar: DT-17, Lessa, auto-PEEP…"
+      role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="busca-lista" aria-describedby="busca-dica">
+    <kbd class="busca-tecla" aria-hidden="true">/</kbd>
+    <span id="busca-dica" class="vh">Setas para escolher, Enter para abrir, Esc para fechar. A tecla barra leva à busca.</span>
+    <ul id="busca-lista" role="listbox" aria-label="Resultados da busca" hidden></ul>
+  </div>
+</header>
+
+<div class="corpo">
+  <nav id="trilho" class="trilho" aria-label="Folhas do Atlas"></nav>
+  <main id="folha" class="folha" tabindex="-1">
+    <div id="avisos"></div>
+    <noscript>
+      <p class="vazio">O Atlas precisa de JavaScript para montar as folhas. Os mesmos conteúdos estão nos documentos de
+      <code>docs/</code> do repositório.</p>
+    </noscript>
+  </main>
+</div>
+
+<aside id="gaveta" class="gaveta" aria-labelledby="gaveta-titulo" hidden>
+  <div class="gaveta-topo">
+    <p id="gaveta-rotulo" class="gaveta-rotulo"></p>
+    <button id="gaveta-fechar" class="gaveta-fechar" type="button" aria-label="Fechar o detalhe (Esc)">×</button>
+  </div>
+  <h2 id="gaveta-titulo" class="gaveta-titulo" tabindex="-1"></h2>
+  <div id="gaveta-corpo" class="gaveta-corpo"></div>
+</aside>
+
+<div id="anuncio" class="vh" role="status" aria-live="polite"></div>
+
+<script src="js/nucleo.js"></script>
+<script src="dados/panorama.js" onerror="ATLAS.faltou('panorama')"></script>
+<script src="dados/debitos.js" onerror="ATLAS.faltou('debitos')"></script>
+<script src="dados/decisoes.js" onerror="ATLAS.faltou('decisoes')"></script>
+<script src="dados/documentos.js" onerror="ATLAS.faltou('documentos')"></script>
+<script src="dados/drivers.js" onerror="ATLAS.faltou('drivers')"></script>
+<script src="dados/glossario.js" onerror="ATLAS.faltou('glossario')"></script>
+<script src="js/folhas.js"></script>
+<script src="js/drivers.js"></script>
+<script>ATLAS.partir();</script>
+</body>
+</html>

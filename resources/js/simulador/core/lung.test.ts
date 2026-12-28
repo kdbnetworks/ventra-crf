@@ -1,11 +1,15 @@
-// Os valores de conferência do modelo. Cada número aqui é uma decisão registrada (docs/adrs/ADR-002.md) ou uma
-// medição da revisão (docs/kb/KB-002-simulador.md): se um teste quebrar, a mudança no modelo precisa de ADR nova.
+// Os valores de conferência do modelo. Cada número aqui é uma decisão registrada (docs/adrs/ADR-002.md e ADR-004.md)
+// ou uma medição da revisão (docs/kb/KB-002-simulador.md): se um teste quebrar, a mudança no modelo precisa de ADR nova.
+// Os cenários são os do homem de referência (30 anos, 1,75 m, sentado; Lessa 2021), salvo onde o teste diz outro.
 import {describe, expect, it} from 'vitest';
-import {createLung, frcStatic, Pcw, SCEN, volumes, type Command, type Lung, type ScenarioKey} from './lung.ts';
+import {TABELAS} from './cenarios.ts';
+import {createLung, frcStatic, Pcw, volumes, type Command, type Lung, type ScenarioKey} from './lung.ts';
+
+const T = TABELAS.homem;
 
 const cmd = (o: Partial<Command> = {}): Command => ({peep: 0, age: 30, preox: false, surf: true, mode: 'tidal', ...o});
 const lungAt = (k: ScenarioKey, c: Command): Lung => {
-  const L = createLung(k);
+  const L = createLung(T, k);
   L.S.V = volumes(L.S.p, c.peep, c.age).CRF;
   return L;
 };
@@ -18,12 +22,18 @@ const run = (L: Lung, c: Command, s: number, each?: (t: number) => void) => {
 };
 
 describe('CRF estática de cada cenário (PEEP 0)', () => {
-  const esperado: Record<ScenarioKey, number> = {normal: 2.38, supino: 2.08, obeso: 1.99, gestante: 1.89, anestesia: 1.93, atelectasia: 1.84, dpoc: 3.68, sdra: 1.42};
-  for (const [k, crf] of Object.entries(esperado)) it(`${k}: ${crf} L`, () => expect(frcStatic(SCEN[k as ScenarioKey], 0)).toBeCloseTo(crf, 2));
+  const esperado: Record<'homem' | 'mulher', Record<ScenarioKey, number>> = {
+    homem: {normal: 3.32, supino: 2.59, obeso: 2.42, gestante: 1.98, anestesia: 2.17, atelectasia: 2.2, dpoc: 5.45, sdra: 1.42},
+    mulher: {normal: 2.4, supino: 1.87, obeso: 1.73, gestante: 1.98, anestesia: 1.57, atelectasia: 1.59, dpoc: 3.93, sdra: 1.42},
+  };
+  for (const caso of ['homem', 'mulher'] as const)
+    for (const [k, crf] of Object.entries(esperado[caso])) it(`${caso}, ${k}: ${crf} L`, () => expect(frcStatic(TABELAS[caso][k as ScenarioKey], 0)).toBeCloseTo(crf, 2));
 });
 
+// A apneia saiu da tela (DT-17): com os volumes de referência, o modelo dá tempos acima dos medidos (Jense 1991:
+// 364 ± 24 s pré-oxigenado). Os números abaixo são os do modelo, guardados para ver quando a correção os mover.
 describe('apneia e reservatórios', () => {
-  it('em ar, a SaO2 cai a 90 % em ~38 s', () => {
+  it('em ar, a SaO2 cai a 90 % em ~50 s', () => {
     const c = cmd();
     const L = lungAt('normal', c);
     run(L, c, 60);
@@ -34,11 +44,11 @@ describe('apneia e reservatórios', () => {
       if (t90 === null && L.read(c).SaO2 < 0.9) t90 = t;
     });
     expect(t90).not.toBeNull();
-    expect(t90!).toBeGreaterThan(36);
-    expect(t90!).toBeLessThan(40);
+    expect(t90!).toBeGreaterThan(48);
+    expect(t90!).toBeLessThan(52);
   });
 
-  it('pré-oxigenado por 3 min, a SaO2 cai a 90 % em ~8,2 min, e a PACO2 sobe ~3,5 mmHg/min depois do salto inicial', () => {
+  it('pré-oxigenado por 3 min, a SaO2 cai a 90 % em ~11,1 min, e a PACO2 sobe ~3,3 mmHg/min depois do salto inicial', () => {
     const c = cmd({preox: true});
     const L = lungAt('normal', c);
     run(L, c, 180);
@@ -46,16 +56,16 @@ describe('apneia e reservatórios', () => {
     c.mode = 'apneia';
     let t90: number | null = null;
     const paco2: Record<number, number> = {};
-    run(L, c, 900, (t) => {
+    run(L, c, 1200, (t) => {
       const m = L.read(c);
       if (t90 === null && m.SaO2 < 0.9) t90 = t;
       if (Math.abs(t - 60) < 1e-6 || Math.abs(t - 300) < 1e-6) paco2[Math.round(t)] = m.PACO2;
     });
-    expect(t90! / 60).toBeGreaterThan(7.9);
-    expect(t90! / 60).toBeLessThan(8.5);
+    expect(t90! / 60).toBeGreaterThan(10.8);
+    expect(t90! / 60).toBeLessThan(11.5);
     const slope = (paco2[300] - paco2[60]) / 4;
-    expect(slope).toBeGreaterThan(3.2);
-    expect(slope).toBeLessThan(3.8);
+    expect(slope).toBeGreaterThan(3.0);
+    expect(slope).toBeLessThan(3.6);
   });
 });
 
@@ -75,8 +85,8 @@ describe('capacidade vital', () => {
       vmax = Math.max(vmax, m.V);
       sa = Math.min(sa, m.SaO2);
     });
-    expect(vmax).toBeGreaterThan(SCEN.normal.TLC - 0.1);
-    expect(vmin).toBeLessThan(SCEN.normal.RV + 0.1);
+    expect(vmax).toBeGreaterThan(T.normal.TLC - 0.1);
+    expect(vmin).toBeLessThan(T.normal.RV + 0.1);
     expect(sa).toBeGreaterThan(0.93);
   });
 });

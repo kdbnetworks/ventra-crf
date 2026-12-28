@@ -15,12 +15,13 @@ Um único modelo move tudo: o tórax 3D, os gráficos e os números saem da mesm
     R·Q = Pmus + PEEP − Prs(V)        Prs(V) = PL(V) + Pcw(V)
 
 - **Mola dupla**: PL é a retração do pulmão, Pcw a da caixa torácica. A CRF é o volume em que Prs = PEEP (bissecção).
-- **Cenários** (só mudam parâmetros — a CRF, o VT real, τ e a auto-PEEP emergem): normal em pé, decúbito, obesidade,
-  gestante, anestesia, atelectasia, DPOC, SDRA. A atelectasia (deitado) junta unidades já sem ar com bases que fecham
+- **Caso de referência**: homem de 30 anos e 1,75 m ou mulher de 30 anos e 1,62 m, sentados. CPT, VR e CRF vêm da
+  equação de Lessa 2021; cada cenário aplica sobre eles o que a literatura mede ([ADR-004](docs/adrs/ADR-004.md)).
+- **Cenários** (só mudam parâmetros; a CRF, o VT real, τ e a auto-PEEP saem da equação): normal sentado, decúbito,
+  obesidade, gestante, anestesia, atelectasia, DPOC, SDRA. A atelectasia (deitado) junta unidades já sem ar com bases que fecham
   em repouso: a CRF fica abaixo da capacidade de fechamento e aparece shunt; PEEP reabre o que fecha, não o que já
   colapsou. As proporções vêm de uma TC de tórax, sem nenhum dado de paciente.
-- **Controles**: capacidade vital (manobra até a CPT e o VR), apneia (termina sozinha a SaO₂ < 85 %), pré-O₂ 100 %,
-  surfactante (liga/desliga a instabilidade de Laplace no ácino), PEEP 0–15 cmH₂O, idade 20–80 (move a capacidade de
+- **Controles**: homem ou mulher, capacidade vital (manobra até a CPT e o VR), pré-O₂ 100 %, surfactante (liga/desliga a instabilidade de Laplace no ácino), PEEP 0–15 cmH₂O, idade 20–80 (move a capacidade de
   fechamento).
 - **Gases**: PAO₂/PACO₂ por balanço de massa alveolar com espaço morto de 150 mL; reservatório de O₂ na hemoglobina
   (~1 L) e de CO₂ corporal (~40 L equivalentes); shunt pela fração de bases fechadas (CRF < CC) há tempo bastante
@@ -29,14 +30,17 @@ Um único modelo move tudo: o tórax 3D, os gráficos e os números saem da mesm
 - **Exibição**: rótulos com guias, vidro, corte coronal, costelas, órbita.
 - **Tour automático** de 116 s com cursor; qualquer clique assume o controle, e 25 s parados o devolvem ao tour.
 
-Teclas: 1–6 vistas · N normal · T atelectasia · D DPOC · V cap. vital · A apneia · O pré-O₂ · S surfactante ·
+Teclas: 1–6 vistas · N normal · T atelectasia · D DPOC · H homem · M mulher · V cap. vital · O pré-O₂ · S surfactante ·
 R rótulos · G vidro · C corte · K costelas · B órbita.
 A qualidade se ajusta sozinha pelo custo medido de cada quadro. `?q=0`, `?q=1` ou `?q=2` na URL fixa um nível
 (0 é o mais alto) e desliga o ajuste.
 
 ## Valores
 
-Didáticos, adulto ~70 kg (West, Nunn, Lumb). Não substituem equações de referência por sexo/idade/estatura.
+Os volumes do caso normal são os de Lessa 2021 para a pessoa sentada; as condições vêm do catálogo de subsídios, com a
+fonte de cada número na [ADR-004](docs/adrs/ADR-004.md). Onde não há fonte, o número está marcado como tal e tem
+débito aberto. A mecânica, os gases e os tempos seguem didáticos (West, Nunn, Lumb). A apneia saiu da tela até o
+tempo de dessaturação conferir com o medido (`DT-17`).
 
 ## Desenvolver
 
@@ -69,8 +73,13 @@ vindas do teardown). As setas só descem: o `core` não importa nada de fora. N�
 
 Está em [`docs/`](docs/README.md), no padrão da casa: **ADR** é decisão, **KB** é estado e medição, **spec** é o
 que vai ser construído e **DT** é débito registrado. Antes de mexer no modelo, leia o
-[KB-002](docs/kb/KB-002-simulador.md) e a [ADR-002](docs/adrs/ADR-002.md): cada número do modelo tem teste, e mudar
-um deles pede ADR nova.
+[KB-002](docs/kb/KB-002-simulador.md) e as ADRs [002](docs/adrs/ADR-002.md) e [004](docs/adrs/ADR-004.md): cada
+número do modelo tem teste, e mudar um deles pede ADR nova.
+
+O **Atlas do CRF** ([`docs/atlas/`](docs/atlas/index.html), no ar em https://kdbnetworks.github.io/ventra-crf/atlas/)
+reúne numa página o panorama, os débitos, as decisões, os documentos, os drivers com as fontes e o glossário. Abre
+direto no navegador, sem build. `npm run atlas` o compila a partir dos documentos, e `npm run atlas:check` confere
+que está em dia; o CI roda a conferência a cada push.
 
 ## Autoria e créditos
 

@@ -27,9 +27,13 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
+      # o Atlas (docs/atlas) tem de estar em dia com os documentos: rode npm run atlas antes do commit
+      - run: npm run atlas:check
       - run: npm run build:offline
       # o endereço antigo (reserva-funcional-respiratoria.html) continua abrindo a mesma página
       - run: cp dist/offline/index.html dist/offline/reserva-funcional-respiratoria.html
+      # o Atlas do CRF sai junto, em /atlas/
+      - run: cp -r docs/atlas dist/offline/atlas
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist/offline

@@ -10,5 +10,6 @@ Documentação do Ventra CRF, no mesmo padrão dos outros projetos da casa: **AD
 | [`specs/`](specs/) | O que vai ser construído e como | [spec-drivers](specs/spec-drivers.md), valores com fonte e revisão de especialista |
 | [`DEBITOS-TECNICOS.md`](DEBITOS-TECNICOS.md) | O livro dos `DT-NN`: o que está torto e ficou para depois | o quadro, por prioridade |
 | [`INDICE-DECISOES.md`](INDICE-DECISOES.md) | Que faixa de `D-NN` pertence a qual ADR | antes de abrir uma ADR nova |
+| [`atlas/`](atlas/index.html) | O Atlas do CRF: panorama, débitos, decisões, documentos, drivers e glossário numa página só, compilada destes documentos por `npm run atlas` | abrir o `index.html` no navegador, ou https://kdbnetworks.github.io/ventra-crf/atlas/ |
 
 Para mexer no código: leia o KB-002 e a ADR-002 antes, depois o `resources/js/simulador/core/lung.ts`.

@@ -1,12 +1,13 @@
 // O modelo. Um compartimento: o pulmão e a caixa torácica como duas molas em série, um único input (a pressão
 // muscular Pmus) e todo o resto — volume, fluxo, CRF, pressões, gases alveolares, fechamento de vias aéreas — como
-// função dele. Sem three.js aqui. Unidades: L, cmH2O, s, mmHg. Valores didáticos de um adulto de ~70 kg.
+// função dele. Sem three.js aqui. Unidades: L, cmH2O, s, mmHg. Os valores de cada cenário não moram aqui: saem
+// de cenarios.ts, a partir da equação de referência de um caso (ADR-004).
 
 export const PB = 760; // pressão barométrica, mmHg
 export const PH2O = 47; // vapor d'água a 37 °C
 export const VD = 0.15; // espaço morto anatômico, L
 
-/** Os parâmetros de um cenário (o significado de cada um está no comentário de SCEN). */
+/** Os parâmetros de um cenário (o significado de cada um está no comentário abaixo de Command). */
 export interface Scenario {
   name: string;
   sub: string;
@@ -19,6 +20,8 @@ export interface Scenario {
   R: number;
   VT: number;
   RR: number;
+  CC20: number;
+  CCk: number;
   CCadd: number;
   VO2: number;
   VCO2: number;
@@ -41,33 +44,13 @@ export interface Command {
 //   V0cw: volume de repouso da caixa torácica (onde a caixa não puxa nem empurra)
 //   R: resistência das vias aéreas (cmH2O/L/s)
 //   VT/RR: volume corrente alvo (L) e frequência (rpm)
+//   CC20/CCk: capacidade de fechamento aos 20 anos (L) e quanto ela sobe por ano (L/ano)
 //   CCadd: deslocamento da capacidade de fechamento (L)
 //   VO2/VCO2: consumo e produção (mL/min)
-export const SCEN: Record<ScenarioKey, Scenario> = {
-  normal: {name: 'Adulto jovem · em pé', sub: 'REFERÊNCIA', TLC: 5.8, RV: 1.2, CL: 0.2, Ccw: 0.2, V0cw: 3.4, R: 2.0, VT: 0.5, RR: 12, CCadd: 0, VO2: 250, VCO2: 200,
-    note: 'Pulmão e caixa torácica em equilíbrio a ~40 % da CPT. A reserva está longe da capacidade de fechamento.'},
-  supino: {name: 'Decúbito dorsal', sub: 'VÍSCERAS SOBRE O DIAFRAGMA', TLC: 5.8, RV: 1.2, CL: 0.2, Ccw: 0.2, V0cw: 2.6, R: 2.0, VT: 0.5, RR: 12, CCadd: 0, VO2: 250, VCO2: 200,
-    note: 'O conteúdo abdominal empurra o diafragma para cima: a caixa descansa num volume menor e a CRF cai 0,4 a 0,5 L.'},
-  obeso: {name: 'Obesidade · deitado', sub: 'CAIXA PESADA E RÍGIDA', TLC: 5.4, RV: 1.2, CL: 0.2, Ccw: 0.1, V0cw: 2.2, R: 3.0, VT: 0.5, RR: 16, CCadd: 0, VO2: 330, VCO2: 270,
-    note: 'Massa sobre o tórax e o abdome: a caixa fica rígida e descansa baixo. A CRF cai para perto da capacidade de fechamento.'},
-  gestante: {name: 'Gestação · 3º trimestre', sub: 'ÚTERO ELEVA O DIAFRAGMA', TLC: 5.6, RV: 1.0, CL: 0.2, Ccw: 0.15, V0cw: 2.3, R: 2.0, VT: 0.65, RR: 14, CCadd: 0, VO2: 300, VCO2: 240,
-    note: 'Diafragma ~4 cm mais alto, CRF menor e consumo de O2 ~20 % maior: a reserva se esgota na metade do tempo.'},
-  anestesia: {name: 'Anestesia geral', sub: 'SEM TÔNUS · DEITADO', TLC: 5.6, RV: 1.2, CL: 0.15, Ccw: 0.2, V0cw: 2.4, R: 2.5, VT: 0.45, RR: 12, CCadd: 0.2, VO2: 220, VCO2: 180,
-    note: 'Perda do tônus muscular, diafragma cefálico e atelectasia nas bases: −15 a 20 % além do decúbito, em minutos.'},
-  // Atelectasia dependente, deitado. Parte do decúbito e junta duas coisas que uma TC de tórax mostrou em proporção
-  // (nenhum dado de paciente aqui): ~12 % do pulmão sem ar, concentrado nas regiões de baixo, e parte dele reabrindo
-  // quando o pulmão se enche mais. As unidades perdidas saem como na SDRA (TLC, VR e CL × 0,88); a caixa descansa
-  // mais baixo (V0cw 2,4: diafragma elevado do lado colapsado); CCadd 0,85 fecha as bases em repouso.
-  // Conferido no Node (idade 30): CRF 1,84 < CC 2,34, 35 % das bases fechadas, shunt 14 %, SaO2 94 %;
-  // PEEP 5 → 9 % fechadas e SaO2 96 %; PEEP 10 → nenhuma; apneia em ar, SaO2 90 % em 28 s (decúbito: 32 s).
-  atelectasia: {name: 'Atelectasia · deitado', sub: 'BASES FECHADAS EM REPOUSO', TLC: 5.1, RV: 1.05, CL: 0.176, Ccw: 0.2, V0cw: 2.4, R: 2.0, VT: 0.45, RR: 16, CCadd: 0.85, VO2: 250, VCO2: 200,
-    note: 'Bases já sem ar e outras fechando em repouso: a CRF fica abaixo da capacidade de fechamento, com shunt. PEEP reabre o que fecha; o colapsado fica.'},
-  dpoc: {name: 'DPOC · enfisema', sub: 'PERDA DE RETRAÇÃO', TLC: 7.6, RV: 3.0, CL: 0.4, Ccw: 0.2, V0cw: 3.4, R: 12, VT: 0.45, RR: 15, CCadd: 0.2, VO2: 260, VCO2: 210,
-    note: 'Pulmão complacente demais e vias aéreas estreitas: tau longo, expiração incompleta, CRF dinâmica acima da estática.'},
-  sdra: {name: 'SDRA', sub: '"BABY LUNG"', TLC: 3.5, RV: 1.0, CL: 0.05, Ccw: 0.2, V0cw: 2.6, R: 4.0, VT: 0.4, RR: 24, CCadd: 0.6, VO2: 300, VCO2: 240,
-    note: 'Alvéolos inundados ou colapsados deixam de contar: pulmão pequeno e rígido, CRF a um terço do normal, shunt.'},
-};
-export const SCEN_KEYS = Object.keys(SCEN) as ScenarioKey[];
+/** Os cenários, na ordem dos botões. Os valores de cada um vêm de cenariosDoCaso() (cenarios.ts). */
+export const SCEN_KEYS: ScenarioKey[] = ['normal', 'supino', 'obeso', 'gestante', 'anestesia', 'atelectasia', 'dpoc', 'sdra'];
+/** Uma tabela completa de cenários, a de um caso de referência. */
+export type Cenarios = Record<ScenarioKey, Scenario>;
 
 const clamp = (x: number, a: number, b: number): number => Math.min(b, Math.max(a, x));
 const pow10 = (x: number): number => {
@@ -98,8 +81,8 @@ export const frcStatic = (p: Scenario, peep = 0): number => {
   }
   return (a + b) / 2;
 };
-/** Capacidade de fechamento (L): sobe com a idade; vias aéreas das bases fecham abaixo dela. */
-export const closingCap = (p: Scenario, age: number): number => p.RV + 0.25 + 0.019 * (age - 20) + p.CCadd;
+/** Capacidade de fechamento (L): sobe com a idade; vias aéreas das bases fecham abaixo dela (ADR-004). */
+export const closingCap = (p: Scenario, age: number): number => p.CC20 + p.CCk * (age - 20) + p.CCadd;
 /** Fração das unidades dependentes com vias aéreas fechadas no volume V. */
 export const closedFrac = (p: Scenario, V: number, age: number): number => {
   const cc = closingCap(p, age);
@@ -127,10 +110,11 @@ export const volumes = (p: Scenario, peep: number, age: number) => {
  * O estado integrado da máquina. step(dt, cmd) avança o compartimento; cmd traz PEEP, idade, FiO2, as manobras
  * (modo 'tidal' | 'vc' | 'apneia') e o surfactante. Tudo o que a tela mostra sai de read().
  */
-export function createLung(key: ScenarioKey = 'normal') {
+export function createLung(tabela: Cenarios, key: ScenarioKey = 'normal') {
   const S = {
     key,
-    p: {...SCEN[key]} as Scenario,
+    tabela,
+    p: {...tabela[key]} as Scenario,
     t: 0,
     V: 2.3,
     Q: 0,
@@ -174,7 +158,7 @@ export function createLung(key: ScenarioKey = 'normal') {
   };
   const setScenario = (k: ScenarioKey) => {
     S.key = k;
-    S.p = {...SCEN[k]};
+    S.p = {...S.tabela[k]};
     S.vcT = 0;
     S.ampK = 1;
     S.syncTrapped = true;
@@ -291,9 +275,15 @@ export function createLung(key: ScenarioKey = 'normal') {
     S.t += dt;
     return mode;
   };
+  /** Troca o caso de referência (outra tabela de cenários) e recarrega o cenário atual a partir dela. */
+  const setTabela = (t: Cenarios, k: ScenarioKey = S.key) => {
+    S.tabela = t;
+    setScenario(k);
+  };
   return {
     S,
     setScenario,
+    setTabela,
     startVC() {
       S.vcT = 0;
     },

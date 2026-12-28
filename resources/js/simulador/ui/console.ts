@@ -1,7 +1,9 @@
 // O console, a 1600 x 900: cabeçalho, estado do sistema com a coluna de volumes, espirograma, gases, cenários,
-// controles (manobras, PEEP, idade), vistas, exibição, a nota do cenário e a curva pressão–volume com a mola dupla.
+// controles (o caso, as manobras, PEEP e idade), vistas, exibição, a nota do cenário e a curva pressão–volume com a
+// mola dupla.
 // update(s) redesenha tudo a partir do estado do frame. Rótulos com guias apontam para as peças no 3D.
-import {PL, Pcw, Prs, SCEN, SCEN_KEYS, type Mode, type Reading, type ScenarioKey} from '../core/lung.ts';
+import {CASO_KEYS, type CasoKey} from '../core/cenarios.ts';
+import {PL, Pcw, Prs, SCEN_KEYS, type Mode, type Reading, type ScenarioKey} from '../core/lung.ts';
 
 export const C = {ink: '#2a2521', mute: '#9b8f80', faint: '#d9cdbb', line: '#eadfcd', panel: 'rgba(252,249,244,.95)', or: '#e3562a', green: '#2fa36b', blue: '#3c79a8', red: '#c0392b', pink: '#e39a8c'};
 export const VIEWS = ['hero', 'frente', 'lado', 'arvore', 'diafragma', 'alveolo'] as const;
@@ -10,12 +12,14 @@ export const VIEW_LABEL: Record<View, string> = {hero: 'GERAL', frente: 'FRENTE'
 export const DISPLAY = ['labels', 'vidro', 'corte', 'costelas', 'orbit'] as const;
 export type Display = (typeof DISPLAY)[number];
 export const DISPLAY_LABEL: Record<Display, string> = {labels: 'RÓTULOS', vidro: 'VIDRO', corte: 'CORTE', costelas: 'COSTELAS', orbit: 'ÓRBITA'};
-export const ACTIONS = ['cv', 'apneia', 'preox', 'surf'] as const;
+// A apneia saiu daqui (DT-17): com os volumes de referência, o tempo até dessaturar fica acima do medido.
+export const ACTIONS = ['cv', 'preox', 'surf'] as const;
 export type Action = (typeof ACTIONS)[number];
-export const ACTION_LABEL: Record<Action, string> = {cv: 'CAP. VITAL', apneia: 'APNEIA', preox: 'PRÉ-O₂ 100 %', surf: 'SURFACTANTE'};
+export const ACTION_LABEL: Record<Action, string> = {cv: 'CAP. VITAL', preox: 'PRÉ-O₂ 100 %', surf: 'SURFACTANTE'};
+export const CASO_LABEL: Record<CasoKey, string> = {homem: 'HOMEM', mulher: 'MULHER'};
 export const SCEN_LABEL: Record<ScenarioKey, string> = {normal: 'NORMAL', supino: 'DECÚBITO', obeso: 'OBESIDADE', gestante: 'GESTANTE', anestesia: 'ANESTESIA', atelectasia: 'ATELECTASIA', dpoc: 'DPOC', sdra: 'SDRA'};
-/** Todo botão do console: um cenário, uma ação, uma vista ou um modo de exibição. */
-export type ButtonKey = ScenarioKey | Action | View | Display;
+/** Todo botão do console: um cenário, um caso, uma ação, uma vista ou um modo de exibição. */
+export type ButtonKey = ScenarioKey | CasoKey | Action | View | Display;
 export type SliderKey = 'peep' | 'age';
 export type Point = [number, number];
 
@@ -41,7 +45,7 @@ export interface Callout {
 export interface ConsoleState {
   m: Reading;
   mode: Mode;
-  apnea: boolean;
+  caso: CasoKey;
   preox: boolean;
   surf: boolean;
   peep: number;
@@ -170,7 +174,7 @@ export function createConsole(app: HTMLElement) {
   });
   add(`<div style="position:absolute;left:42px;top:790px;width:254px;height:1px;background:${C.line}"></div>`);
   const kvO2 = kv(42, 802, 'O₂ NA CRF');
-  const kvApn = kv(132, 802, 'APNEIA');
+  const kvVO2 = kv(132, 802, 'VO₂');
   const kvFi = kv(222, 802, 'FiO₂');
 
   // ------------------------------------------------------------ 04 cenário
@@ -196,8 +200,10 @@ export function createConsole(app: HTMLElement) {
   btnRow(SCEN_KEYS, SCEN_LABEL, 1327, 163, 230, 18);
 
   // ------------------------------------------------------------ 05 controles
+  // o caso (homem ou mulher de referência, 30 anos, sentados; Lessa 2021) vem antes das manobras
   panel(1313, 276, 258, 212, 'CONTROLES', '05');
-  btnRow(ACTIONS, ACTION_LABEL, 1327, 313);
+  btnRow(CASO_KEYS, CASO_LABEL, 1327, 313);
+  btnRow(ACTIONS, ACTION_LABEL, 1327, 342);
   const slider = (y: number, name: string, x0 = 1327, w = 150): Slider => {
     add(`<div class="sm" style="position:absolute;left:${x0}px;top:${y - 2}px">${name}</div>`);
     add(`<div style="position:absolute;left:${x0}px;top:${y + 16}px;width:${w}px;height:3px;background:#efe6d8;border-radius:2px"></div>`);
@@ -206,7 +212,7 @@ export function createConsole(app: HTMLElement) {
     const val = add(`<div class="mo" style="position:absolute;left:${x0 + w + 14}px;top:${y + 9}px;font-size:11px;font-weight:700"></div>`);
     return {x: x0, w, y: y + 17, fill, knob, val};
   };
-  const SL: Record<SliderKey, Slider> = {peep: slider(392, 'PEEP · CPAP  (cmH₂O)'), age: slider(440, 'IDADE  (anos)')};
+  const SL: Record<SliderKey, Slider> = {peep: slider(404, 'PEEP · CPAP  (cmH₂O)'), age: slider(446, 'IDADE  (anos)')};
 
   // ------------------------------------------------------------ 06 vistas, 07 exibição
   panel(1313, 502, 258, 107, 'VISTAS', '06');
@@ -227,11 +233,11 @@ export function createConsole(app: HTMLElement) {
 
   // ------------------------------------------------------------ rodapé e notas de chão
   add(`<div class="sm" style="position:absolute;left:27px;top:882px;letter-spacing:2.2px">ESTUDO DIRIGIDO &nbsp;·&nbsp; MODELO PROCEDURAL &nbsp;·&nbsp; UMA ÚNICA ENTRADA: A PRESSÃO MUSCULAR</div>`);
-  add(`<div class="sm" style="position:absolute;right:28px;top:882px;letter-spacing:2.2px">VALORES DIDÁTICOS · ADULTO ~70 KG <span style="color:${C.or}">//////</span></div>`);
+  add(`<div class="sm" style="position:absolute;right:28px;top:882px;letter-spacing:2.2px">VOLUMES DE LESSA 2021 · SENTADO <span style="color:${C.or}">//////</span></div>`);
   // Autoria (ADR-005 D-75): centrada no vão entre os dois textos do rodapé; a nota completa está no README.
-  add(`<a class="sm" href="${CREDITOS.url}" target="_blank" rel="noopener" title="${CREDITOS.nota}" style="position:absolute;left:948px;top:882px;transform:translateX(-50%);pointer-events:auto;text-decoration:none;color:${C.mute}">${CREDITOS.linha}</a>`);
+  add(`<a class="sm" href="${CREDITOS.url}" target="_blank" rel="noopener" title="${CREDITOS.nota}" style="position:absolute;left:955px;top:882px;transform:translateX(-50%);pointer-events:auto;text-decoration:none;color:${C.mute}">${CREDITOS.linha}</a>`);
   const notes = add(`<div style="position:absolute;inset:0"></div>`);
-  notes.innerHTML = `<div class="sm" style="position:absolute;left:367px;top:690px;line-height:16px;letter-spacing:2px">VISTA ANTERIOR<br>O PACIENTE OLHA PARA VOCÊ</div>
+  notes.innerHTML = `<div class="sm" style="position:absolute;left:367px;top:690px;line-height:16px;letter-spacing:2px">VISTA ANTERIOR<br>A PESSOA OLHA PARA VOCÊ</div>
     <svg style="position:absolute;left:398px;top:162px" width="90" height="80"><path d="M0 80V0h80" fill="none" stroke="${C.or}" stroke-width="1" stroke-dasharray="3 3" opacity=".6"/></svg>
     <svg style="position:absolute;left:1088px;top:606px" width="80" height="80"><path d="M80 0v76H0" fill="none" stroke="${C.or}" stroke-width="1" stroke-dasharray="3 3" opacity=".6"/></svg>`;
 
@@ -273,7 +279,7 @@ export function createConsole(app: HTMLElement) {
       const moving = m.phaseName.startsWith('INSP') || m.phaseName.startsWith('EXP');
       chip.style.background = m.phaseName === 'APNEIA' ? C.red : moving ? C.or : C.green;
       stTitle.textContent = (m.phaseName.charAt(0) + m.phaseName.slice(1).toLowerCase()).replace(/\bcrf\b/, 'CRF');
-      stSub.textContent = `${SCEN[m.key].name.toUpperCase()} · V ${f2(m.V)} L`;
+      stSub.textContent = `${m.p.name.toUpperCase()} · V ${f2(m.V)} L`;
       // a coluna de volumes: CPT no topo, zero em baixo; as faixas VRI / VC / VRE / VR, a CRF, a CC e o marcador
       {
         const H = 150;
@@ -346,13 +352,13 @@ export function createConsole(app: HTMLElement) {
           b.f.style.background = i === 2 ? (m.SaO2 < 0.9 ? C.red : C.green) : i === 3 ? C.blue : C.or;
         });
         kvO2.innerHTML = `${Math.round(m.FA * m.V * 1000)}<small>mL</small>`;
-        kvApn.innerHTML = s.apnea ? `${Math.round(m.apneaT)}<small>s</small>` : `—`;
+        kvVO2.innerHTML = `${Math.round(p.VO2)}<small>mL/min</small>`;
         kvFi.innerHTML = s.preox ? `1,00` : `0,21`;
       }
       // botões
       for (const k of SCEN_KEYS) onBtn(k, m.key === k);
       onBtn('cv', s.mode === 'vc');
-      onBtn('apneia', s.mode === 'apneia');
+      for (const k of CASO_KEYS) onBtn(k, s.caso === k);
       onBtn('preox', !!s.preox);
       onBtn('surf', !!s.surf);
       for (const k of VIEWS) onBtn(k, s.view === k);
@@ -367,10 +373,10 @@ export function createConsole(app: HTMLElement) {
       sl('peep', s.peep / 15, `${Math.round(s.peep)}`);
       sl('age', (s.age - 20) / 60, `${Math.round(s.age)}`);
       // nota
-      if (noteKey !== m.key) {
-        noteKey = m.key;
-        noteT.textContent = SCEN[m.key].sub;
-        noteB.textContent = SCEN[m.key].note;
+      if (noteKey !== m.p.sub + m.p.note) {
+        noteKey = m.p.sub + m.p.note;
+        noteT.textContent = m.p.sub;
+        noteB.textContent = m.p.note;
       }
       // curva P–V: V no eixo x, pressão no y; PL tracejada, Pcw tracejada em azul, Prs contínua; o ponto atual
       {

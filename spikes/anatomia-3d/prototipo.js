@@ -39,7 +39,10 @@ addEventListener('resize', () => {
 });
 
 // ------------------------------------------------------------ o modelo do CRF, o mesmo da página
-const L = createLung('normal');
+// O protótipo mediu o adulto normal da ADR-002 (KB-001). Desde a ADR-004, os cenários vêm de cenarios.ts e o modelo
+// recebe a tabela; aqui fica o caso medido, com a capacidade de fechamento da D-11 (VR + 0,25 + 0,019 por ano).
+const NORMAL_ADR002 = {name: 'Adulto jovem', sub: 'REFERÊNCIA', note: '', TLC: 5.8, RV: 1.2, CL: 0.2, Ccw: 0.2, V0cw: 3.4, R: 2.0, VT: 0.5, RR: 12, CC20: 1.45, CCk: 0.019, CCadd: 0, VO2: 250, VCO2: 200};
+const L = createLung({normal: NORMAL_ADR002}, 'normal');
 const cmd = {peep: 0, age: 30, preox: false, surf: true, mode: 'tidal'};
 const FRC = volumes(L.S.p, 0, 30).CRF;
 L.S.V = FRC;
