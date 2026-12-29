@@ -459,8 +459,8 @@ ATLAS.registrar("decisoes", {
    "n": 9,
    "titulo": "A estação de aparelhos e os cartões em grade",
    "arquivo": "docs/adrs/ADR-009.md",
-   "status_md": "**proposta em 29/12/2026**, implementada para revisão. O pedido é da Julia, depois da ADR-008: trocar a tabela ao vivo por uma apresentação «device-like», como os aparelhos do hospital, para aproximar o estudante deles; e refazer o layout, com caixas em grade que mudam de tamanho, uma barra de cima que não interfere no fundo, vidro e sombra nas caixas e nos controles, a curva pressão-volume numa barra de baixo e a pleura com a mola num cartão próprio. Antes do código veio um mock, que ela aprovou. No caminho, ela pediu a logo só no canto superior direito e uma aba de espirometria com laudo no formato a que os estudantes estão acostumados (o da MIR).",
-   "status": "proposta",
+   "status_md": "**ratificada em 29/12/2026** pela Julia («Ratificar como está»), com a §7 respondida como proposto. Na pergunta 4, que não trazia proposta, vale o que está no repositório: a logo fica sob a licença MIT, como o resto.",
+   "status": "ratificada",
    "status_data": "29/12/2026",
    "tese_md": "A ADR-008 respondeu ao pedido de letra maior com uma tabela ao lado do console, porque o console era um quadro\nfixo de 1600 × 900 e não tinha onde crescer (`DT-32`). A tabela trazia os 49 números do quadro. Nenhum aparelho\nreal mostra uma tabela assim. O estudante encontra esses números em telas diferentes: no ventilador, no monitor,\nno gasômetro, no laudo do laboratório. Cada uma mostra uma parte deles, e algumas só mostram a parte delas numa\nsituação certa, como a pausa inspiratória.\n\nEsta ADR faz duas mudanças. A tabela vira uma estação de aparelhos, com uma aba por aparelho. Cada aba mostra o\nque aquele aparelho mede; o que ele não mede naquela situação fica vazio, com o motivo ao lado. O console deixa de\nser um quadro fixo e vira oito cartões numa grade, que se arrastam, mudam de tamanho e se dobram. Com isso, a letra\npode crescer no console inteiro.",
    "secoes": [
@@ -523,7 +523,7 @@ ATLAS.registrar("decisoes", {
     "DT-39",
     "KB-002"
    ],
-   "linhas": 258,
+   "linhas": 262,
    "citado_por": [
     "ADR-007",
     "ADR-008",
@@ -1347,7 +1347,7 @@ ATLAS.registrar("decisoes", {
    "ate": 149,
    "assunto_md": "A estação de aparelhos e os cartões em grade",
    "veiculo": "ADR-009",
-   "estado_md": "**proposta 29/12/2026**, implementada para revisão",
+   "estado_md": "**ratificada 29/12/2026**",
    "livre": false
   }
  ],

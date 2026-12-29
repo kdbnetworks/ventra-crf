@@ -27,7 +27,7 @@
 | `D-119`–`D-129` | — | ADR-007 | livres; não usados |
 | `D-130`–`D-134` | Legibilidade: contraste, tabela ao vivo e tamanho do texto | [ADR-008](adrs/ADR-008.md) | **proposta 28/12/2026**, implementada para revisão; a `D-132`, a `D-133` e a `D-134` substituídas pela ADR-009 |
 | `D-135`–`D-139` | — | ADR-008 | livres; não usados |
-| `D-140`–`D-149` | A estação de aparelhos e os cartões em grade | [ADR-009](adrs/ADR-009.md) | **proposta 29/12/2026**, implementada para revisão |
+| `D-140`–`D-149` | A estação de aparelhos e os cartões em grade | [ADR-009](adrs/ADR-009.md) | **ratificada 29/12/2026** |
 
 ## Revogadas
 
