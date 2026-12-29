@@ -181,11 +181,13 @@ export function createLung(tabela: Cenarios, key: ScenarioKey = 'normal') {
     let pmus = 0;
     let mode = c.mode;
     if (mode === 'vc') {
-      // capacidade vital: até perto da CPT, pausa, até perto do VR, pausa, volta
+      // capacidade vital lenta: até a CPT, pausa, até o VR, pausa, volta. Os alvos de pressão são os da CPT e do VR,
+      // sem folga: o volume para neles, e a CV medida na manobra é a CPT menos o VR (ADR-009 D-146). Com a folga
+      // de ±3 cmH₂O que havia, a manobra passava até 77 mL da CPT e até 60 mL do VR.
       S.vcT += dt;
       const u = S.vcT;
-      const pTop = Prs(p, p.TLC - 0.03) - peep + 3;
-      const pBot = Prs(p, p.RV + 0.03) - peep - 3;
+      const pTop = Prs(p, p.TLC) - peep;
+      const pBot = Prs(p, p.RV) - peep;
       const sm = (a: number, b: number, x: number) => {
         const k = clamp((x - a) / (b - a), 0, 1);
         return k * k * (3 - 2 * k);

@@ -89,6 +89,30 @@ describe('capacidade vital', () => {
     expect(vmin).toBeLessThan(T.normal.RV + 0.1);
     expect(sa).toBeGreaterThan(0.93);
   });
+  // ADR-009 D-146: a espirometria mede a CVL na manobra; ela tem de ser a CV do modelo, sem passar da CPT nem do VR
+  for (const caso of ['homem', 'mulher'] as const)
+    for (const peep of [0, 10])
+      it(`para na CPT e no VR em todos os cenários (${caso}, PEEP ${peep})`, () => {
+        for (const k of Object.keys(TABELAS[caso]) as ScenarioKey[]) {
+          const c = cmd({peep});
+          const L = createLung(TABELAS[caso], k);
+          L.S.V = volumes(L.S.p, peep, 30).CRF;
+          run(L, c, 30);
+          L.startVC();
+          c.mode = 'vc';
+          let vmin = Infinity;
+          let vmax = -Infinity;
+          run(L, c, 11, () => {
+            const m = L.read(c);
+            vmin = Math.min(vmin, m.V);
+            vmax = Math.max(vmax, m.V);
+          });
+          expect(vmax, k).toBeLessThanOrEqual(L.S.p.TLC + 0.002);
+          expect(vmax, k).toBeGreaterThan(L.S.p.TLC - 0.005);
+          expect(vmin, k).toBeGreaterThanOrEqual(L.S.p.RV - 0.002);
+          expect(vmin, k).toBeLessThan(L.S.p.RV + 0.005);
+        }
+      });
 });
 
 describe('pressão pleural', () => {

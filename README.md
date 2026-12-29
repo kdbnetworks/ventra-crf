@@ -28,14 +28,19 @@ Um único modelo move tudo: o tórax 3D, os gráficos e os números saem da mesm
   para o sangue esgotar o O₂ delas (~40 s); reabrir devolve a ventilação em segundos.
 - **Vistas**: geral, frente, lado, árvore (vidro), diafragma, alvéolo (ácino ampliado com dois alvéolos de Laplace).
 - **Exibição**: rótulos com guias, vidro, corte coronal, costelas, órbita.
-- **Tour automático** de 116 s com cursor; qualquer clique assume o controle, e 25 s parados o devolvem ao tour.
-- **Tabela ao vivo**: uma barra lateral colapsável, recolhida na borda direita, com todos os parâmetros do quadro, a
-  origem de cada um (cenário, controle ou calculado) e três tamanhos de texto. Ela abre pela faixa, pelo botão TABELA
-  AO VIVO, no cabeçalho, ou pela tecla P; cada grupo abre e fecha pelo título. O botão COPIAR copia a tabela para
-  colar numa planilha. `?tabela` na URL abre a página com ela aberta. Ler a tabela não assume o tour.
+- **Tour automático** de 116 s com cursor. Um clique no 3D, num botão ou num controle assume o controle, e 25 s
+  parados o devolvem ao tour.
+- **Cartões em grade**: oito cartões de vidro que se arrastam, mudam de tamanho e se dobram, com três arranjos
+  prontos (ESTUDO, AULA e BEIRA DO LEITO) e um botão que volta ao arranjo pronto. A curva pressão-volume fica numa
+  barra embaixo, e a pleura com a mola dupla num cartão próprio. O seletor A, A+ e A++ aumenta o texto da página.
+- **Estação de aparelhos**: uma barra à direita, recolhida na borda, com uma aba por aparelho: ventilador, balão
+  esofágico, monitor, gasometria, espirometria e pletismografia, com laudo de laboratório, e o que só o modelo
+  mostra. Cada aba mostra o que aquele aparelho mede; o que ele não mede fica vazio, com o motivo. Ela abre pela
+  faixa, pelo botão APARELHOS ou pela tecla P; `?aparelhos` na URL abre a página com ela aberta. O botão COPIAR copia
+  os aparelhos e todos os parâmetros do quadro para colar numa planilha. Ler não assume o tour.
 
 Teclas: 1–6 vistas · N normal · T atelectasia · D DPOC · H homem · M mulher · V cap. vital · O pré-O₂ · S surfactante ·
-R rótulos · G vidro · C corte · K costelas · B órbita · P tabela ao vivo.
+R rótulos · G vidro · C corte · K costelas · B órbita · P aparelhos.
 A qualidade se ajusta sozinha pelo custo medido de cada quadro. `?q=0`, `?q=1` ou `?q=2` na URL fixa um nível
 (0 é o mais alto) e desliga o ajuste.
 

@@ -96,8 +96,9 @@ export const TEXTOS = {
       {
         id: 'ui',
         pasta: 'resources/js/simulador/ui',
-        md: 'O console de painéis: estado, coluna de volumes, espirograma, gases, cenários, controles, vistas e rótulos. ' +
-          'Todo número da tela passa por `fmt()`, com vírgula decimal (`D-22`).',
+        md: 'Os cartões em grade (estado, espirograma, gases, mola, cenário, controles, tela e vista, curva P–V), a ' +
+          'estação de aparelhos com os laudos e os rótulos (`D-140`–`D-149`). Todo número da tela passa por `fmt()`, ' +
+          'com vírgula decimal (`D-22`).',
       },
       {
         id: 'app',

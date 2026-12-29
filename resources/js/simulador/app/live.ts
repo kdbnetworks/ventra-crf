@@ -1,13 +1,15 @@
 // A página que se conduz: o modelo (lung.ts) integrado em tempo real, o tórax anatômico (torax.ts) e o ácino (acino.ts)
-// no estúdio (stage.ts) sob o console (console.ts). O caso (homem ou mulher), cenários, manobras, PEEP e idade; seis vistas, os modos de exibição, uma órbita que se
-// arrasta e um zoom na roda. Deixada em paz, a página percorre um roteiro com o cursor do operador; qualquer clique,
+// no estúdio (stage.ts), na janela inteira, sob os cartões do console (console.ts) e a estação de aparelhos
+// (estacao.ts). O caso (homem ou mulher), cenários, manobras, PEEP e idade; as vistas, os modos de exibição, uma
+// órbita que se arrasta e um zoom na roda. Deixada em paz, a página percorre um roteiro com o cursor do operador; qualquer clique,
 // arrasto, roda ou tecla entrega o controle ao visitante, e 25 s de mãos paradas o devolvem ao tour.
 import {CASO_KEYS, TABELAS, type CasoKey} from '../core/cenarios.ts';
 import {createLung, laplace, SCEN_KEYS, tension, volumes, type Command, type ScenarioKey} from '../core/lung.ts';
 import {warmUp} from '../kit/warm.ts';
 import {ACINO_X} from '../render/acino.ts';
+import {chaveDe, criarLeitor} from '../ui/aparelhos.ts';
 import {sistole} from '../ui/ecg.ts';
-import {createTabela} from '../ui/tabela.ts';
+import {createEstacao} from '../ui/estacao.ts';
 import {ORGAO_NOME, ORGAOS, type Orgao} from '../render/estado.ts';
 import {createLungStage, type CameraPose} from '../render/stage.ts';
 import {ACTIONS, createConsole, DISPLAY, fmt, ORGAO_ACOES, SCEN_LABEL, TELAS, VISTAS, type Action, type ButtonKey, type Callout, type Cursor, type Display, type OrgaoAcao, type Point, type SliderKey, type Tela, type Vista} from '../ui/console.ts';
@@ -34,19 +36,12 @@ const ss = (a: number, b: number, t: number) => smoother((t - a) / (b - a));
 const wrap = (d: number) => ((((d + 180) % 360) + 360) % 360) - 180;
 const isIn = <K extends string>(keys: readonly K[], k: string): k is K => (keys as readonly string[]).includes(k);
 
-const CSS = (top: number) => `
+const CSS = `
 html,body{background:#f2e6d2;overflow:hidden}
 #app{position:absolute!important;inset:auto!important;left:0;top:0;width:${W}px;height:${H}px;transform-origin:0 0}
 #gl{touch-action:none;cursor:grab}
 #gl.drag{cursor:grabbing}
-.bt{pointer-events:auto;cursor:pointer}
-.bt:hover{filter:brightness(.96)}
-.hit{position:absolute;pointer-events:auto;cursor:ew-resize}
-.tourchip{position:absolute;left:800px;top:150px;transform:translateX(-50%);display:flex;align-items:center;gap:7px;height:22px;padding:0 11px;border:1px solid #eadfcd;border-radius:4px;background:rgba(252,249,244,.95);color:#2a2521;font:700 9px 'JetBrains Mono',monospace;letter-spacing:1.3px;white-space:nowrap;cursor:pointer;pointer-events:auto}
-.tourchip i{display:block;width:6px;height:6px;border-radius:50%;background:#e3562a}
-.tourchip.on i{animation:blink 1.2s steps(2) infinite}
-@keyframes blink{50%{opacity:.15}}
-.turn{position:fixed;left:0;right:0;bottom:18px;text-align:center;font:600 12px/1.4 'JetBrains Mono',monospace;letter-spacing:1px;color:#645a4d;text-transform:uppercase;display:none}
+.turn{position:fixed;left:0;right:0;top:50%;z-index:70;text-align:center;font:600 12px/1.4 'JetBrains Mono',monospace;letter-spacing:1px;color:#5d5347;text-transform:uppercase;display:none}
 @media (orientation:portrait) and (max-width:820px){.turn{display:block}}
 `;
 
@@ -132,9 +127,11 @@ export const DURATION = 116;
     }
   }
 }
+// os pontos de descanso do cursor, em px do quadro de 1600 × 900; vão para o palco, relativos ao centro dele
 const REST: Point[] = [[860, 470], [760, 420], [940, 520], [820, 380]];
 
-/** um rótulo com guia: o ponto da peça no mundo (m) e a caixa do texto no console (px) */
+/** um rótulo com guia: o ponto da peça no mundo (m) e onde a caixa do texto ficava no quadro de 1600 × 900 (px), que
+ *  diz o lado do palco e a altura dela */
 interface LabelDef {
   name: string;
   sub: string;
@@ -144,18 +141,14 @@ interface LabelDef {
 }
 
 export async function runLive() {
-  const top = Number(document.body.dataset.top || 0);
   const style = document.createElement('style');
-  style.textContent = CSS(top);
+  style.textContent = CSS;
   document.head.appendChild(style);
   const app = document.getElementById('app') as HTMLElement;
   const canvas = document.createElement('canvas');
   canvas.id = 'gl';
   app.appendChild(canvas);
   const st = await createLungStage({canvas});
-  const ui = createConsole(app);
-  // a tabela ao vivo (ADR-008 D-132): aberta, ela tira a largura dela da janela e o quadro se refaz no que sobra
-  const tabela = createTabela({top, mudou: () => fit()});
 
   // ------------------------------------------------------------ qualidade
   // O nível sai do custo medido de um quadro (JS + GPU, com a GPU sincronizada), não do intervalo entre quadros:
@@ -176,32 +169,29 @@ export async function runLive() {
   let tier = fixed ? clamp(Number(q), 0, 2) : matchMedia('(pointer: coarse)').matches ? 2 : 1;
   let ceiling = 0; // o nível mais alto ainda permitido; sobe de número quando um nível falha
   let scale = 1;
-  // a janela inteira (ADR-007 D-110): o quadro cresce na largura ou na altura até a proporção da janela; o 3D o
-  // preenche, e os grupos do console se prendem às bordas. A escala é a de antes, a menor das duas razões.
-  // Com a tabela aberta, o quadro usa a largura que sobra; se sobrar menos de 480 px, a tabela cobre o console.
+  let Wd = W;
+  let Hd = H;
+  // a janela inteira (ADR-007 D-110): o quadro cresce na largura ou na altura até a proporção da janela, e o 3D o
+  // preenche. A escala é a de antes, a menor das duas razões. Os cartões e a estação ficam por cima, em px da
+  // janela; o tórax vai para o palco, o espaço livre entre eles, pela câmera (ADR-009 D-149).
+  const enquadrar = () => {
+    const pal = ui.palco();
+    st.setPalco(pal.cx / scale - Wd / 2, pal.cy / scale - Hd / 2, pal.k);
+  };
   const fit = () => {
-    const h = innerHeight - top;
-    const livre = innerWidth - tabela.largura();
-    const wv = livre >= 480 ? livre : innerWidth;
-    const asp = wv / h;
-    const Wd = Math.max(W, H * asp);
-    const Hd = Math.max(H, W / asp);
-    scale = wv / Wd;
-    Object.assign(app.style, {width: `${Wd}px`, height: `${Hd}px`, transform: `translate(0px, ${top}px) scale(${scale})`});
+    const asp = innerWidth / innerHeight;
+    Wd = Math.max(W, H * asp);
+    Hd = Math.max(H, W / asp);
+    scale = innerWidth / Wd;
+    Object.assign(app.style, {width: `${Wd}px`, height: `${Hd}px`, transform: `scale(${scale})`});
     st.resize(Wd, Hd, clamp((devicePixelRatio || 1) * scale, 0.75, TIERS[tier].pr));
-    ui.layout(Wd, Hd);
+    enquadrar();
   };
   const applyTier = () => {
     const {pr, ...q} = TIERS[tier];
     st.setQuality(q);
     fit();
   };
-  applyTier();
-  addEventListener('resize', fit);
-  // ?tabela abre a página com a tabela aberta, para um link de estudo
-  if (new URLSearchParams(location.search).has('tabela')) tabela.abrir(true);
-  ui.tabelaBtn.addEventListener('pointerdown', (e) => e.stopPropagation());
-  ui.tabelaBtn.addEventListener('click', () => tabela.alternar());
   // a medição: de tempos em tempos espera a GPU acabar o quadro (ler um pixel força isso) e cronometra o quadro
   // inteiro. Cinco por segundo enquanto afina, depois uma a cada 2 s para acompanhar janela e aquecimento. O
   // espaçamento é por relógio, não por quadros: numa página lenta os quadros rareiam e a reação atrasaria.
@@ -230,13 +220,8 @@ export async function runLive() {
     } else if (tier > ceiling && med * UP_RATIO[tier] < UP_BUDGET) setTier(tier - 1);
   };
   const costNow = () => (tune.cost.length ? [...tune.cost].sort((a, b) => a - b)[tune.cost.length >> 1] : null);
-  const toStage = (cx: number, cy: number): Point => {
-    const r = app.getBoundingClientRect();
-    return [(cx - r.left) / scale, (cy - r.top) / scale];
-  };
-  const tourChip = document.createElement('div');
-  tourChip.className = 'tourchip';
-  ui.grupos.CT.appendChild(tourChip);
+  // da janela para o quadro e de volta: o quadro fica no canto de cima, na escala
+  const toStage = (cx: number, cy: number): Point => [cx / scale, cy / scale];
   const note = document.createElement('div');
   note.className = 'turn';
   note.textContent = 'Gire o celular na horizontal para ver o console completo';
@@ -253,6 +238,32 @@ export async function runLive() {
     if (k === 'fc') fc = v;
     else cmd[k] = v;
   };
+  // o que os aparelhos lembram entre os quadros: a ΔPes, a alça corrente e a última manobra de cada caso e cenário
+  const leitor = criarLeitor();
+  // a estação de aparelhos (ADR-009 D-144) e o console; os dois mudam o palco, e o palco muda a câmera
+  const estacao = createEstacao({
+    manobra: () => {
+      takeOver();
+      press('cv');
+    },
+    ajustarFc: (v) => ajustar('fc', v),
+    mexeu: () => takeOver(),
+    mudou: () => ui.aplicar(),
+  });
+  const ui = createConsole({
+    estacao,
+    ajustar: (k, v) => {
+      lastInput = T;
+      ajustar(k, v);
+    },
+    mexeu: () => takeOver(),
+    tour: () => {
+      lastInput = T;
+      if (AP.on) takeOver();
+      else startTour();
+    },
+    mudou: () => enquadrar(),
+  });
   L.S.V = volumes(L.S.p, 0, 30).CRF;
   let tela: Tela = 'torax';
   let vista: Vista = 'geral';
@@ -379,23 +390,16 @@ export async function runLive() {
     if (!AP.on) return;
     AP.on = false;
   };
-  tourChip.addEventListener('pointerdown', (e) => {
-    e.stopPropagation();
-    lastInput = T;
-    if (AP.on) takeOver();
-    else startTour();
-  });
-  addEventListener('pointerdown', (e) => {
-    if (e.target !== tourChip) takeOver();
-  });
+  // mexer no 3D assume o tour; ler os cartões e os aparelhos, não (os botões e controles assumem por conta própria)
+  canvas.addEventListener('pointerdown', () => takeOver());
   // o cursor do operador: vai ao botão 0,16 s antes, clica, descansa
   const SLIDER_SPOT = (k: SliderKey, to: number): Point => ui.sliderKnob(k, k === 'peep' ? to / 15 : k === 'fc' ? (to - 40) / 140 : (to - 20) / 60);
   // o ponto de um passo do roteiro: o centro do botão ou o botão do controle deslizante no valor de destino
   const spotOf = (a: ScriptAction): Point => (a.btn ? ui.spot(a.btn) : SLIDER_SPOT(a.slider as SliderKey, a.to as number));
-  // os pontos do caminho são funções: a posição de um botão depende da janela e da tela aberta
+  // os pontos do caminho são funções: a posição de um botão depende da janela, do arranjo e da tela aberta
   const rest = (p: Point) => (): Point => {
-    const [ox, oy] = ui.ancora('CM');
-    return [p[0] + ox, p[1] + oy];
+    const pal = ui.palco();
+    return [pal.cx + (p[0] - W / 2) * scale * pal.k, pal.cy + (p[1] - H / 2) * scale * pal.k];
   };
   const WP: [number, () => Point][] = [[0, rest([900, 600])]];
   // os pontos ficam em ordem de tempo: quando o passo seguinte chega antes do descanso do anterior, o descanso
@@ -449,37 +453,17 @@ export async function runLive() {
       takeOver();
       press(k);
     });
-  const slider = (k: SliderKey, lo: number, hi: number) => {
-    const S = ui.SL[k];
-    const d = document.createElement('div');
-    d.className = 'hit';
-    Object.assign(d.style, {left: `${S.x - 8}px`, top: `${S.y - 11}px`, width: `${S.w + 16}px`, height: '22px'});
-    const move = (e: PointerEvent) => {
-      const [x] = toStage(e.clientX, e.clientY);
-      ajustar(k, lo + clamp((x - ui.ancora(S.g)[0] - S.x) / S.w, 0, 1) * (hi - lo));
-      lastInput = T;
-    };
-    d.addEventListener('pointerdown', (e) => {
-      takeOver();
-      d.setPointerCapture(e.pointerId);
-      const up = () => {
-        removeEventListener('pointermove', move);
-        removeEventListener('pointerup', up);
-      };
-      addEventListener('pointermove', move);
-      addEventListener('pointerup', up);
-      move(e);
-    });
-    (S.box ?? ui.grupos[S.g]).appendChild(d);
-  };
-  slider('peep', 0, 15);
-  slider('age', 20, 80);
-  slider('fc', 40, 180);
+  addEventListener('resize', () => {
+    ui.aplicar(false);
+    fit();
+  });
   addEventListener('keydown', (e) => {
     if (e.altKey || e.ctrlKey || e.metaKey) return;
+    // com o foco num controle deslizante, as setas e as letras são dele
+    if ((e.target as Element | null)?.closest?.('input')) return;
     const key = e.key.toLowerCase();
     if (key === 'p') {
-      tabela.alternar();
+      estacao.alternar();
       e.preventDefault();
       return;
     }
@@ -529,8 +513,8 @@ export async function runLive() {
     {passive: false},
   );
 
-  // ------------------------------------------------------------ rótulos: pontos no mundo → tela
-  // os pontos do tórax vêm do GLB (ADR-006 D-97); as caixas de texto ficam onde o console as põe
+  // ------------------------------------------------------------ rótulos: pontos no mundo → janela
+  // os pontos do tórax vêm do GLB (ADR-006 D-97); as caixas de texto ficam nas bordas do palco (ADR-009 D-149)
   const P = st.torax.rotulos;
   const PA = st.acino.pontos;
   const LABELS: Record<'thorax' | 'acinus' | 'colaterais', LabelDef[]> = {
@@ -558,6 +542,9 @@ export async function runLive() {
   };
 
   // ------------------------------------------------------------ o frame
+  // a grade, o arranjo e o tamanho do texto guardados; depois o quadro, a qualidade e o palco
+  ui.iniciar();
+  applyTier();
   startTour();
   reset();
   let last = performance.now();
@@ -625,17 +612,15 @@ export async function runLive() {
       }
       if (c.name === 'BASES') sub = m.closed > 0.02 ? `${Math.round(m.closed * 100)} % FECHADAS · SHUNT ${Math.round(m.shunt * 100)} %` : `ABERTAS · CRF ${fmt(m.CRF, 2)} > CC ${fmt(m.CC, 2)} L`;
       if (c.name === 'PLEURA') sub = `ESPAÇO VIRTUAL · Ppl ≈ ${fmt(m.Ppl, 1)} cmH₂O AGORA`;
-      // a caixa do texto se prende à coluna do lado dela (ADR-007 D-110)
-      const [ox, oy] = ui.ancora(c.label[0] < W / 2 ? 'LM' : 'RM');
-      return {...c, sub, at, label: [c.label[0] + ox, c.label[1] + oy] as Point, o: LABELS.colaterais.includes(c) ? col * ss(0.9, 1.5, since) : lab};
+      // o lado e a altura da caixa saem de onde ela ficava no quadro de 1600 × 900
+      const f = clamp((c.label[1] - 150) / 530, 0, 1);
+      const janela: Point | null = at && [at[0] * scale, at[1] * scale];
+      return {name: c.name, sub, at: janela, lado: c.label[0] < W / 2 ? 'esq' : 'dir', f, o: LABELS.colaterais.includes(c) ? col * ss(0.9, 1.5, since) : lab};
     });
-    ui.update({m, mode: cmd.mode, caso, preox: cmd.preox, surf: cmd.surf, peep: cmd.peep, age: cmd.age, tela, vista, escolhido: escolhido && ORGAO_NOME[escolhido], isolando: !!isolado || ocultos.size > 0, t: T, fc, display: Object.fromEntries(DISPLAY.map((x) => [x, disp[x].on])) as Record<Display, number>, callouts, cursor});
-    tabela.update({m, mode: cmd.mode, caso, preox: cmd.preox, surf: cmd.surf, peep: cmd.peep, age: cmd.age, fc});
-    ui.marcarTabela(tabela.aberta());
-    if (tourChip.classList.contains('on') !== AP.on || !tourChip.firstChild) {
-      tourChip.classList.toggle('on', AP.on);
-      tourChip.innerHTML = AP.on ? '<i></i>TOUR AUTOMÁTICO · CLIQUE PARA ASSUMIR' : '▶ RETOMAR O TOUR';
-    }
+    const estado = {m, mode: cmd.mode, caso, preox: cmd.preox, surf: cmd.surf, peep: cmd.peep, age: cmd.age, fc};
+    leitor.amostrar(estado, chaveDe(caso, m.key), T);
+    ui.update({...estado, tela, vista, escolhido: escolhido && ORGAO_NOME[escolhido], isolando: !!isolado || ocultos.size > 0, tour: AP.on, t: T, display: Object.fromEntries(DISPLAY.map((x) => [x, disp[x].on])) as Record<Display, number>, callouts, cursor});
+    estacao.update(estado, T, leitor);
     if (!window.SIM_SHOWN) {
       window.SIM_SHOWN = true;
       dispatchEvent(new Event('simframe'));
@@ -644,7 +629,7 @@ export async function runLive() {
     requestAnimationFrame(frame);
   };
   warmUp(st.renderer, st.camera, [{scene: st.scene}]).then(() => requestAnimationFrame(frame));
-  window.LIVE = {st, cam, L, cmd, startTour, takeOver, press, snap: () => Object.assign(cam, cameraDe(tela, vista, T - viewAt0)), get tier() {
+  window.LIVE = {st, cam, L, cmd, ui, estacao, leitor, startTour, takeOver, press, snap: () => Object.assign(cam, cameraDe(tela, vista, T - viewAt0)), get tier() {
     return tier;
   }, get ceiling() {
     return ceiling;

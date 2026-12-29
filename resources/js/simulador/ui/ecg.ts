@@ -31,3 +31,10 @@ export const sistole = (t: number, fc: number): number => {
   const u = (desdeR(t, fc) - 0.04) / (qt(fc) - 0.04);
   return u > 0 && u < 1 ? Math.sin(Math.PI * u) ** 2 : 0;
 };
+
+/** a onda de pulso do oxímetro, de 0 a ~1, no monitor (ADR-009 D-148): chega 0,22 s depois do R, com a incisura
+ *  dicrótica; ilustrativa como o ECG */
+export const pulso = (t: number, fc: number): number => {
+  const u = desdeR(t - 0.22, fc) / (60 / fc);
+  return 0.95 * gauss(u, 0.18, 0.07) + 0.32 * gauss(u, 0.42, 0.08) + 0.08;
+};

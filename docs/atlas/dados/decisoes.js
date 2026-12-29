@@ -387,6 +387,7 @@ ATLAS.registrar("decisoes", {
     "ADR-002",
     "ADR-004",
     "ADR-006",
+    "ADR-009",
     "D-62",
     "D-96",
     "DT-01",
@@ -395,9 +396,10 @@ ATLAS.registrar("decisoes", {
     "DT-31",
     "KB-002"
    ],
-   "linhas": 225,
+   "linhas": 227,
    "citado_por": [
     "ADR-008",
+    "ADR-009",
     "KB-002"
    ]
   },
@@ -436,6 +438,7 @@ ATLAS.registrar("decisoes", {
    "cita": [
     "ADR-004",
     "ADR-007",
+    "ADR-009",
     "D-62",
     "D-110",
     "DT-02",
@@ -444,9 +447,86 @@ ATLAS.registrar("decisoes", {
     "DT-32",
     "DT-33"
    ],
-   "linhas": 117,
+   "linhas": 120,
    "citado_por": [
     "ADR-004",
+    "ADR-009",
+    "KB-002"
+   ]
+  },
+  {
+   "id": "ADR-009",
+   "n": 9,
+   "titulo": "A estação de aparelhos e os cartões em grade",
+   "arquivo": "docs/adrs/ADR-009.md",
+   "status_md": "**proposta em 29/12/2026**, implementada para revisão. O pedido é da Julia, depois da ADR-008: trocar a tabela ao vivo por uma apresentação «device-like», como os aparelhos do hospital, para aproximar o estudante deles; e refazer o layout, com caixas em grade que mudam de tamanho, uma barra de cima que não interfere no fundo, vidro e sombra nas caixas e nos controles, a curva pressão-volume numa barra de baixo e a pleura com a mola num cartão próprio. Antes do código veio um mock, que ela aprovou. No caminho, ela pediu a logo só no canto superior direito e uma aba de espirometria com laudo no formato a que os estudantes estão acostumados (o da MIR).",
+   "status": "proposta",
+   "status_data": "29/12/2026",
+   "tese_md": "A ADR-008 respondeu ao pedido de letra maior com uma tabela ao lado do console, porque o console era um quadro\nfixo de 1600 × 900 e não tinha onde crescer (`DT-32`). A tabela trazia os 49 números do quadro. Nenhum aparelho\nreal mostra uma tabela assim. O estudante encontra esses números em telas diferentes: no ventilador, no monitor,\nno gasômetro, no laudo do laboratório. Cada uma mostra uma parte deles, e algumas só mostram a parte delas numa\nsituação certa, como a pausa inspiratória.\n\nEsta ADR faz duas mudanças. A tabela vira uma estação de aparelhos, com uma aba por aparelho. Cada aba mostra o\nque aquele aparelho mede; o que ele não mede naquela situação fica vazio, com o motivo ao lado. O console deixa de\nser um quadro fixo e vira oito cartões numa grade, que se arrastam, mudam de tamanho e se dobram. Com isso, a letra\npode crescer no console inteiro.",
+   "secoes": [
+    "1. Tese",
+    "2. Decisões",
+    "3. O que muda em cada arquivo",
+    "4. Débitos",
+    "5. Acertos do mesmo trabalho",
+    "6. Respostas à ADR-008 §6",
+    "7. Ratificação",
+    "8. Conferência (29/12/2026)"
+   ],
+   "decisoes": [
+    "D-140",
+    "D-141",
+    "D-142",
+    "D-143",
+    "D-144",
+    "D-145",
+    "D-146",
+    "D-147",
+    "D-148",
+    "D-149"
+   ],
+   "debitos": [
+    "DT-05",
+    "DT-32",
+    "DT-34",
+    "DT-35",
+    "DT-36",
+    "DT-37",
+    "DT-38",
+    "DT-39"
+   ],
+   "faixas": [
+    "D-140 a D-149"
+   ],
+   "cita": [
+    "ADR-007",
+    "ADR-008",
+    "D-110",
+    "D-113",
+    "D-114",
+    "D-132",
+    "D-133",
+    "D-134",
+    "DT-05",
+    "DT-09",
+    "DT-15",
+    "DT-20",
+    "DT-25",
+    "DT-31",
+    "DT-32",
+    "DT-33",
+    "DT-34",
+    "DT-35",
+    "DT-36",
+    "DT-37",
+    "DT-38",
+    "DT-39",
+    "KB-002"
+   ],
+   "linhas": 258,
+   "citado_por": [
+    "ADR-007",
+    "ADR-008",
     "KB-002"
    ]
   }
@@ -1043,6 +1123,86 @@ ATLAS.registrar("decisoes", {
    "titulo": "O seletor de tamanho do texto vale para a tabela",
    "md": "São três tamanhos: A, A+ e A++, com 100, 125 e\n150 % da letra e a barra com 360, 410 e 460 px. O navegador guarda a escolha.\n- O console não muda de tamanho. Com a letra 10 % maior, a varredura do DOM em 1600 × 900 achou 56 colisões de\n  texto. Com 20 %, achou 74. Exemplos: o título do painel 01 com o número dele, τ com a PAO₂, o botão da tabela\n  com a marca.\n- Para o console crescer, ele precisa de outro desenho, com painéis que se rearranjam (`DT-32`).",
    "secao": "2. Decisões"
+  },
+  {
+   "id": "D-140",
+   "n": 140,
+   "adr": "ADR-009",
+   "titulo": "O console vira oito cartões de vidro numa grade de 24 colunas por 20 linhas",
+   "md": "Esta decisão\nsubstitui o quadro fixo da `D-110`. O 3D continua na janela inteira.\n- Os cartões são ESTADO DO SISTEMA, ESPIROGRAMA, GÁS ALVEOLAR E SANGUE, PLEURA E MOLA DUPLA, CENÁRIO, CONTROLES,\n  TELA E VISTA e CURVA PRESSÃO-VOLUME.\n- A grade ocupa a janela entre a barra de cima (64 px), as bordas (16 px), o rodapé (26 px) e a estação de\n  aparelhos, com 10 px entre as células. Os cartões são medidos em px da janela, fora do quadro do 3D, e não\n  escalam com ele.\n- Cada cartão se arrasta pelo cabeçalho e muda de tamanho pelo canto. A seta do cabeçalho o dobra: dobrado, ele\n  fica só com o cabeçalho. Ao soltar, ele encaixa na grade, com um tamanho mínimo por cartão\n  (`MIN`, em `ui/grade.ts`). A grade é livre: um cartão pode ficar sobre outro, e o último mexido fica por cima.\n- O vidro é um painel claro a 68 % de opacidade, com desfoque de 16 px, borda clara e sombra. O custo do\n  desfoque na GPU não foi medido (`DT-38`).\n- Arrumar os cartões não assume o tour. Os botões e os controles deslizantes dentro deles assumem, como antes.",
+   "secao": "2. Decisões"
+  },
+  {
+   "id": "D-141",
+   "n": 141,
+   "adr": "ADR-009",
+   "titulo": "Três arranjos prontos, ESTUDO, AULA e BEIRA DO LEITO, e um botão que desfaz o arranjo livre",
+   "md": "- **ESTUDO**, o de abertura: os números à esquerda, os controles à direita, a mola ao lado do 3D. A coluna da\n  direita desce até o rodapé, e a barra P–V fica com as 18 colunas que sobram (17 com a estação aberta). O mock\n  tinha a barra na largura toda e a coluna da direita acima dela. Numa janela de 768 px de altura, TELA E VISTA\n  não cabia em cinco linhas sem esconder botões que o tour aperta.\n- **AULA**: o 3D maior, a barra P–V mais alta e na largura toda, e dobrados os cartões que pouco servem numa\n  exposição (gás, espirograma, tela e vista).\n- **BEIRA DO LEITO**: abre a estação de aparelhos e dobra os cartões que repetem o que os aparelhos mostram.\n- Cada arranjo tem uma versão com a estação fechada e outra com ela aberta. O que a pessoa muda fica guardado no\n  navegador, por arranjo e por estado da estação. O botão ↺ volta ao arranjo pronto.",
+   "secao": "2. Decisões"
+  },
+  {
+   "id": "D-142",
+   "n": 142,
+   "adr": "ADR-009",
+   "titulo": "A barra de cima não tem faixa, e a logo aparece uma vez só, no canto superior direito",
+   "md": "- O título e a linha de baixo dele ficam direto sobre o fundo do 3D, sem faixa.\n- À direita ficam três controles de vidro: ARRANJO (os três arranjos e o ↺), TEXTO (A, A+ e A++, `D-147`) e\n  APARELHOS, com a tecla P. Depois deles vem a marca: a logo do CRF (`kit/logo-crf.png`) e, em janelas de\n  1500 px ou mais, as três palavras ao lado dela (RESERVA, EQUILÍBRIO, TAMPÃO). A página não repete a logo em\n  outro lugar.\n- O rodapé guarda os créditos: anatomia BodyParts3D e HRA (CC BY 4.0), volumes de referência de Lessa 2021,\n  entrada única Pmus e a autoria.",
+   "secao": "2. Decisões"
+  },
+  {
+   "id": "D-143",
+   "n": 143,
+   "adr": "ADR-009",
+   "titulo": "A curva pressão-volume vira uma barra embaixo, e a pleura com a mola dupla ganha cartão próprio",
+   "md": "- A barra P–V traz a curva maior, com os eixos, a Prs do sistema, a PL do pulmão e a Pcw da caixa, as marcas de\n  VR, CC, CRF e CPT e o ponto de agora. À direita ficam os números: V agora, CRF, Prs, Crs, PL e Pcw. A fórmula\n  `R·Q = Pmus + PEEP − Prs(V)` vai no cabeçalho, com um botão de informação.\n- O cartão PLEURA E MOLA DUPLA mostra a mola do pulmão, que retrai, e a da caixa, que expande, com a pleura\n  entre elas, a marca da CRF, a Ppl e se o volume está acima ou abaixo da CRF.",
+   "secao": "2. Decisões"
+  },
+  {
+   "id": "D-144",
+   "n": 144,
+   "adr": "ADR-009",
+   "titulo": "A estação de aparelhos substitui a tabela ao vivo",
+   "md": "Esta decisão substitui a `D-132` e a\n`D-133`. As 49 linhas da `D-133` continuam no COPIAR.\n- Ela fica à direita e recolhe numa faixa de 36 px, com APARELHOS na vertical. Abre pela faixa, pelo botão\n  APARELHOS, pela tecla P ou com `?aparelhos` na URL. O link antigo, `?tabela`, também abre. Aberta, tem 440 px\n  de largura em janelas de 1500 px ou mais e 404 px nas menores. A grade dos cartões se refaz no que sobra, e o\n  3D se reenquadra (`D-149`).\n- São sete abas, em duas fileiras. Em cima, os aparelhos de beira do leito: VENTILADOR, BALÃO ESOF., MONITOR e\n  GASOMETRIA. Embaixo, o laboratório e o modelo: ESPIROMETRIA, PLETISMOGRAFIA e SÓ O MODELO. As setas do teclado\n  trocam de aba. O navegador guarda a aba e se a estação está aberta.\n- Os aparelhos de beira do leito têm tela escura, curvas que varrem a tela e números em caixas. O que o\n  aparelho real não mede naquela situação aparece como «—», com o motivo. No ventilador, por exemplo, Pplat,\n  Crs, R e auto-PEEP ficam sob «PEDEM PAUSA E PACIENTE PASSIVO» (`DT-37`). No monitor, o EtCO₂ fica vazio\n  (`DT-36`).\n- O ventilador do modelo é um CPAP ideal: a pressão na via aérea é a PEEP. O modo diz «ESPONTÂNEA · CPAP 0»\n  sem PEEP e «CPAP n» com ela.\n- SÓ O MODELO lista o que nenhum aparelho mostra: surfactante, O₂ guardado na CRF, capacidade de fechamento,\n  unidades fechadas, shunt, pressão alveolar, volume de repouso da caixa, VCO₂ e os parâmetros da equação da\n  capacidade de fechamento. Cada linha diz onde o número existiria, quando existe.\n- Cada aba termina num rodapé COMO SE MEDE, que conta como o aparelho real mede.\n- As curvas se redesenham a cada quadro, e os números quatro vezes por segundo. Só a aba aberta se atualiza.\n  Recolhida, a estação não escreve nada.\n- Abrir, trocar de aba e ler não assumem o tour. FAZER A MANOBRA assume e roda a capacidade vital.\n- O COPIAR põe na área de transferência dois blocos separados por uma linha em branco: as linhas dos aparelhos\n  (aparelho, parâmetro, valor, unidade) e, depois, a tabela da `D-133`, com a origem de cada número. As linhas\n  são sempre as mesmas, na mesma ordem, em todo caso e cenário. `ui/aparelhos.test.ts` confere isso.",
+   "secao": "2. Decisões"
+  },
+  {
+   "id": "D-145",
+   "n": 145,
+   "adr": "ADR-009",
+   "titulo": "A espirometria e a pletismografia saem como laudo de laboratório, sem interpretação e sem destaque",
+   "md": "- O laudo segue o formato que os estudantes conhecem, sem marca de fabricante: cabeçalho «LABORATÓRIO DE FUNÇÃO\n  PULMONAR · LAUDO SIMULADO», o caso (sexo, idade, altura e peso), o cenário, a manobra e uma tabela com\n  parâmetro, previsto, medido e % do previsto.\n- **Espirometria.** Duas curvas, fluxo × volume e volume × tempo. A parte lenta traz a CVL, a CI e o VRE da\n  última capacidade vital completa no mesmo caso e cenário. A manobra vem de FAZER A MANOBRA ou de CAP. VITAL;\n  uma manobra interrompida não conta. A CI e o VRE saem do volume no fim da expiração antes da manobra. Antes do\n  primeiro ciclo medido inteiro (logo ao abrir a página ou ao trocar de cenário), o modelo ainda caminha para a\n  CRF, e a manobra parte da CRF estática. A parte\n  lenta traz também o volume corrente, a frequência e a ventilação minuto da respiração em curso.\n- A parte forçada (CVF, VEF₁, VEF₁/CVF, PFE e FEF25–75) fica vazia, com o título «MANOBRA FORÇADA · NÃO\n  MODELADA» e o motivo: o modelo tem um compartimento e uma resistência fixa, sem a compressão dinâmica das vias\n  aéreas (`DT-34`).\n- **Pletismografia.** CPT, CRF, VR, VR/CPT, CV, CI e VRE do cenário escolhido, como o laboratório os mede: a\n  pessoa sentada, acordada e sem CPAP, na idade do controle. A Raw fica vazia.\n- **O previsto** é o caso de referência no cenário NORMAL, sem PEEP (Lessa 2021). Não é uma equação de\n  referência e não traz limite inferior nem escore z (`DT-35`). O laudo diz isso.\n- **Sem destaque.** O mock pintava de laranja o valor fora de uma faixa. A implementação tirou a cor: valor de\n  referência vai ao lado do medido, sem veredito, como manda a regra 5 do `CLAUDE.md`. O laudo diz que não traz\n  interpretação.",
+   "secao": "2. Decisões"
+  },
+  {
+   "id": "D-146",
+   "n": 146,
+   "adr": "ADR-009",
+   "titulo": "A manobra de capacidade vital para exatamente na CPT e no VR",
+   "md": "É uma mudança no modelo\n(`core/lung.ts`).\n- Os alvos de pressão da manobra tinham uma folga de ±3 cmH₂O além da CPT e do VR. Com ela, a manobra passava\n  da CPT em até 77 mL e do VR em até 60 mL. A CVL medida saía maior que a CV do modelo.\n- Agora os alvos são `Prs(CPT) − PEEP` e `Prs(VR) − PEEP`, sem folga. A CVL medida é a CPT menos o VR, com\n  diferença menor que 1 mL.\n- `core/lung.test.ts` confere que a manobra para na CPT e no VR no homem e na mulher, com PEEP 0 e 10.",
+   "secao": "2. Decisões"
+  },
+  {
+   "id": "D-147",
+   "n": 147,
+   "adr": "ADR-009",
+   "titulo": "O seletor de tamanho do texto vale para a página inteira",
+   "md": "Esta decisão substitui a `D-134` e\nquita o `DT-32`.\n- São três tamanhos: A, A+ e A++, com 100, 125 e 150 %.\n- **Crescem:** o conteúdo dos cartões, o papel dos laudos, as notas da estação e os textos dos gráficos.\n- **Não crescem:** os cabeçalhos dos cartões, a barra de cima, as abas da estação e as telas dos aparelhos.\n  Os cabeçalhos e as abas são a moldura, e uma tela de aparelho real não muda de letra.\n- Com a letra maior, o cartão rola por dentro. Num cartão estreito (menos de 17 rem), os números passam para\n  duas colunas; abaixo de 14 rem, cada controle deslizante ocupa a linha toda.\n- O navegador guarda a escolha. Quem já tinha escolhido um tamanho para a tabela fica com ele.",
+   "secao": "2. Decisões"
+  },
+  {
+   "id": "D-148",
+   "n": 148,
+   "adr": "ADR-009",
+   "titulo": "O ECG e a FC vão para a aba MONITOR",
+   "md": "Esta decisão muda o lugar que a `D-114` deu a eles.\n- O monitor mostra o ECG (derivação II, marcado ILUSTRATIVO), a pletismografia de pulso, que acompanha a FC, e a\n  curva respiratória, que é o volume. Ao lado, FC, SpO₂ e FR.\n- O controle FC ILUSTRATIVA, de 40 a 180 bpm, fica embaixo das curvas. O coração do 3D continua batendo nessa\n  frequência.\n- O ECG e o pulso correm no relógio da página, como o coração. O ECG continua ilustrativo (`DT-31`).\n- A faixa do ECG sobre o 3D, com o controle FC, sai.",
+   "secao": "2. Decisões"
+  },
+  {
+   "id": "D-149",
+   "n": 149,
+   "adr": "ADR-009",
+   "titulo": "O 3D se enquadra no palco livre, e os rótulos ficam na borda do palco, fora dos cartões",
+   "md": "Esta\ndecisão substitui, na `D-110`, o centro da câmera e os rótulos presos às colunas.\n- O palco é o maior vão livre entre as colunas de cartões e acima da barra de baixo (`palco()`, em\n  `ui/grade.ts`). A câmera desloca o centro e ajusta o zoom para o sujeito caber nele (`setPalco()`, em\n  `render/stage.ts`). O zoom 1 é o tamanho do tórax num palco com metade da largura e 70 % da altura da\n  janela.\n- Cada rótulo vai para a borda do palco do lado dele, na altura do ponto que ele aponta. Ele desvia dos\n  cartões que entram no palco e da nota da vista. As alturas dos rótulos são medidas na página. Se uma coluna\n  de rótulos não cabe, aquele lado mostra só os nomes.\n- A chamada do tour fica no alto do palco. A nota da vista fica embaixo, no maior vão livre da faixa de baixo;\n  num vão com menos de 200 px, ela sai.\n- ISOLAR, OCULTAR e VER TUDO saem da pílula que flutuava sobre o 3D e entram no cartão TELA E VISTA, sob\n  «ESCOLHIDO · órgão». O comportamento da `D-113` não muda. A pílula colidia com os cartões que entram no\n  palco, como a mola no arranjo ESTUDO.",
+   "secao": "2. Decisões"
   }
  ],
  "faixas": [
@@ -1151,7 +1311,7 @@ ATLAS.registrar("decisoes", {
    "ate": 118,
    "assunto_md": "O console na janela inteira: telas, vistas e ferramentas",
    "veiculo": "ADR-007",
-   "estado_md": "**ratificada 28/12/2026**",
+   "estado_md": "**ratificada 28/12/2026**; a ADR-009 muda em parte a `D-110` e o lugar dos controles da `D-113` e da `D-114`",
    "livre": false
   },
   {
@@ -1169,7 +1329,7 @@ ATLAS.registrar("decisoes", {
    "ate": 134,
    "assunto_md": "Legibilidade: contraste, tabela ao vivo e tamanho do texto",
    "veiculo": "ADR-008",
-   "estado_md": "**proposta 28/12/2026**, implementada para revisão",
+   "estado_md": "**proposta 28/12/2026**, implementada para revisão; a `D-132`, a `D-133` e a `D-134` substituídas pela ADR-009",
    "livre": false
   },
   {
@@ -1180,6 +1340,15 @@ ATLAS.registrar("decisoes", {
    "veiculo": "ADR-008",
    "estado_md": "livres; não usados",
    "livre": true
+  },
+  {
+   "faixa_md": "`D-140`–`D-149`",
+   "de": 140,
+   "ate": 149,
+   "assunto_md": "A estação de aparelhos e os cartões em grade",
+   "veiculo": "ADR-009",
+   "estado_md": "**proposta 29/12/2026**, implementada para revisão",
+   "livre": false
   }
  ],
  "revogadas_md": "Nenhuma."

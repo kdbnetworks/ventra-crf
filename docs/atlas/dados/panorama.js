@@ -89,12 +89,17 @@ ATLAS.registrar("panorama", {
   {
    "id": "ui",
    "pasta": "resources/js/simulador/ui/",
-   "md": "O console de painéis: estado, coluna de volumes, espirograma, gases, cenários, controles, vistas e rótulos. Todo número da tela passa por `fmt()`, com vírgula decimal (`D-22`).",
+   "md": "Os cartões em grade (estado, espirograma, gases, mola, cenário, controles, tela e vista, curva P–V), a estação de aparelhos com os laudos e os rótulos (`D-140`–`D-149`). Todo número da tela passa por `fmt()`, com vírgula decimal (`D-22`).",
    "arquivos": [
+    "aparelhos.test.ts",
+    "aparelhos.ts",
     "console.test.ts",
     "console.ts",
     "ecg.test.ts",
     "ecg.ts",
+    "estacao.ts",
+    "grade.test.ts",
+    "grade.ts",
     "tabela.test.ts",
     "tabela.ts"
    ],
@@ -116,6 +121,7 @@ ATLAS.registrar("panorama", {
    "arquivos": [
     "base.css",
     "fonts.ts",
+    "logo-crf.png",
     "util.ts",
     "warm.ts"
    ],
@@ -142,6 +148,7 @@ ATLAS.registrar("panorama", {
   "docs/adrs/ADR-006.md",
   "docs/adrs/ADR-007.md",
   "docs/adrs/ADR-008.md",
+  "docs/adrs/ADR-009.md",
   "docs/kb/KB-001-validacao-anatomia-3d.md",
   "docs/kb/KB-002-simulador.md",
   "docs/kb/subsidios/2026-12-28-crf-subsidios-2-covid-demografia-atipicos.md",

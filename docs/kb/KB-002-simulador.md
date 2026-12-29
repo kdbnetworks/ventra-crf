@@ -26,9 +26,12 @@ A estrutura de pastas abaixo é a da plataforma no padrão da casa (ADR-003). An
 | `resources/js/simulador/render/torax.test.ts` | O contrato do GLB (nomes, ossos, peças com pele, rótulos, volume por altura), a pose e a junção das cartilagens na CPT e no VR (`DT-02`). |
 | `resources/js/simulador/render/stage.ts` | Estúdio: fundo pêssego, chão com grelha, sombras VSM (4096, 2048 ou 1024 pelo nível), ambiente PMREM, MSAA do canvas, sem pós-processamento (`D-96`). Espera o tórax carregar. `pick()` diz o órgão sob um ponto, num quadro de 1×1 pixel com uma cor por órgão. Leva cerca de 2 ms. Adaptado do `cessna-shared/stage.js` do teardown (MIT). |
 | `tools/anatomia/` | O pipeline da página: `montar-torax.mjs <fontes> <glb>` monta o tórax do BodyParts3D e do HRA, com ossos, pesos, rótulos e volume por altura, e grava `relatorio.json`. Dependências próprias, com versões fixas; as fontes ficam fora do git, em `tools/anatomia/fontes/`. |
-| `resources/js/simulador/ui/console.ts` | Painéis desenhados em 1600×900 e presos às bordas da janela ([ADR-007](../adrs/ADR-007.md) `D-110`): estado e coluna de volumes, espirograma de 20 s, gases, cenários, controles (homem ou mulher, CAP. VITAL, PRÉ-O₂, PEEP e IDADE), TELA E VISTA com pictogramas, NESTA TELA (os botões de cada tela e os do órgão escolhido), SOBRE O CENÁRIO, curva P-V e mola dupla, a faixa do ECG com o controle FC, rótulos com guias, o cursor do tour e o botão TABELA AO VIVO. As cores de texto têm contraste de 4,5:1 ou mais ([ADR-008](../adrs/ADR-008.md) `D-130`). |
-| `resources/js/simulador/ui/tabela.ts` | A tabela ao vivo ([ADR-008](../adrs/ADR-008.md), `D-132`–`D-134`): a barra lateral colapsável com as 49 linhas do quadro em sete grupos, que abrem e fecham pelo título, a origem de cada uma, o seletor de tamanho (A, A+, A++) e o COPIAR. `linhas()` é pura; `tabela.test.ts` confere que as linhas são as mesmas em todo caso, cenário e manobra. |
-| `resources/js/simulador/ui/ecg.ts` | O ECG ilustrativo (`D-114`, `DT-31`): P, QRS e T somados de gaussianas, o QT pela FC e a sístole. `ecg.test.ts` confere o período, o pico do R e os limites da sístole de 40 a 180 bpm. |
+| `resources/js/simulador/ui/console.ts` | Os cartões em grade ([ADR-009](../adrs/ADR-009.md) `D-140`–`D-143`): a barra de cima com ARRANJO, TEXTO, APARELHOS e a logo; os oito cartões de vidro (estado e coluna de volumes, espirograma de 20 s, gases, pleura e mola dupla, cenário, controles, tela e vista com o órgão escolhido, curva P–V), com arrasto, redimensionamento e dobra; o seletor de texto (`D-147`); o enquadramento do palco, os rótulos na borda dele e as notas (`D-149`); o cursor do tour e o rodapé. As cores de texto seguem a [ADR-008](../adrs/ADR-008.md) `D-130`. |
+| `resources/js/simulador/ui/grade.ts` | A grade de 24 × 20, os três arranjos prontos com a estação fechada e aberta, os tamanhos mínimos, a largura da estação e o palco do 3D (`D-140`, `D-141`, `D-149`). Pura; `grade.test.ts` confere os arranjos, as caixas, o palco e a validação do arranjo guardado. |
+| `resources/js/simulador/ui/estacao.ts` | A estação de aparelhos (`D-144`, `D-145`, `D-148`): a faixa recolhida, as sete abas, as telas com curvas que varrem, os laudos de espirometria e pletismografia com os dois gráficos, o monitor com o ECG e a FC, o COPIAR. |
+| `resources/js/simulador/ui/aparelhos.ts` | O que cada aparelho lê do quadro, o leitor que guarda a última capacidade vital completa e o ΔPes do último ciclo, os laudos e as linhas do COPIAR. Puro; `aparelhos.test.ts` confere que a CVL da manobra é a CV do modelo e que as linhas do COPIAR não mudam entre casos e cenários. |
+| `resources/js/simulador/ui/tabela.ts` | As 49 linhas do quadro em sete grupos, com a origem de cada uma ([ADR-008](../adrs/ADR-008.md) `D-133`). A barra lateral saiu na ADR-009; `linhas()` e `comoTexto()` ficaram para o segundo bloco do COPIAR. `tabela.test.ts` confere que as linhas são as mesmas em todo caso, cenário e manobra. |
+| `resources/js/simulador/ui/ecg.ts` | O ECG ilustrativo (`D-114`, `DT-31`): P, QRS e T somados de gaussianas, o QT pela FC e a sístole; `pulso()` dá a onda da pletismografia de pulso do monitor (`D-148`). `ecg.test.ts` confere o período, o pico do R e os limites da sístole de 40 a 180 bpm. |
 | `resources/js/simulador/app/live.ts` | A página: integra o modelo em tempo real (`L.step(dt, cmd)`), ocupa a janela inteira (`fit()`), câmera pela tela e pela vista com órbita e zoom, a escolha de órgão por clique, tiers de qualidade (`?q=0..2`), tour automático de 116 s (`SCRIPT`), retomada após 25 s sem mexer, teclas, `window.LIVE` para automação. |
 | `resources/js/simulador/main.ts` | Entrada: `runLive()`. |
 | `resources/js/simulador/kit/` | As peças do kit do teardown que a página usa, trazidas para cá com a licença MIT: `warm.ts` (aquecimento dos shaders), o `rng` do `util.ts` e, em `base.css`, o trecho do `style.css` que a página usa. `fonts.ts` embute o subconjunto latino da JetBrains Mono e da Inter. |
@@ -181,6 +184,23 @@ Custo por quadro com a GPU sincronizada (KB-001 §4), tela de 1600×900, 3 s por
 
 Os números ficam na faixa da ADR-006: o ácino novo, a batida e o ECG não pesam no quadro.
 
+### 29/12/2026 · a estação de aparelhos e os cartões em grade (ADR-009)
+
+No navegador do app, com o painel oculto, e no Chrome sem janela, pelo protocolo de depuração, para as capturas em
+resolução cheia. A lista completa está na [ADR-009](../adrs/ADR-009.md) §8.
+
+- **Varredura do DOM.** Em 1366 × 768, 1600 × 900 e 1920 × 1080, nos três arranjos, com a estação fechada e
+  aberta, no TÓRAX com rótulos e no ALVÉOLO com os colaterais: nenhum cartão encosta em outro ou sai da área dele,
+  nenhum texto é cortado e nenhum rótulo sai do palco ou entra num cartão. Com A+ e A++ em 1366 × 768, os cartões
+  rolam por dentro, sem texto cortado. A nota do cenário rola dentro dela na AULA e na BEIRA DO LEITO em
+  1366 × 768; a varredura antiga media só o corpo do cartão e não pegava esse caso.
+- **Tour.** O cursor cai dentro de cada botão que aperta, nos três arranjos, com a estação fechada e aberta.
+- **Manobra.** A CVL medida no laudo é a CV do modelo: 5,05 L no homem NORMAL, 100 % do previsto.
+- **Testes.** 168, com os da grade e dos aparelhos.
+- **Lição.** Com o painel oculto, o modelo andou a 0,19 do tempo real; no Chrome sem janela com SwiftShader, a
+  cerca de 0,15. Uma capacidade vital inteira leva perto de um minuto de relógio. As animações dos cartões também
+  atrasam: espere mais de um segundo entre mudar o arranjo e medir.
+
 ## §3 · Como revisar por quadros
 
 A regra herdada do teardown: revisar olhando quadros, nunca declarar pronto sem ler as capturas.
@@ -198,8 +218,9 @@ Q=0 node tools/shot.mjs dist/offline/index.html out/rev wait:3 press:labels sim:
 Chaves de botão: cenários `normal supino obeso gestante anestesia atelectasia dpoc sdra` · casos `homem mulher` ·
 ações `cv preox` · telas `torax arvore alveolo` · vistas `geral frente lado baixo` · nesta tela `labels vidro
 corte costelas orbit surf colaterais` · órgão `isolar ocultar tudo` (o botão de `tudo` diz VER TUDO).
-`window.LIVE` expõe `L` (modelo), `cmd`, `cam`, `st` (com `pick(x, y)`), `press()`, `snap()`, `startTour()`,
-`takeOver()`, `tier`, `ceiling` e `cost`.
+`window.LIVE` expõe `L` (modelo), `cmd`, `cam`, `st` (com `pick(x, y)`), `ui` (com `spot()`, `palco()` e
+`aplicar()`), `estacao` (com `abrir()` e `aberta()`), `leitor`, `press()`, `snap()`, `startTour()`, `takeOver()`,
+`tier`, `ceiling`, `cost` e `T`.
 
 Três lições das revisões:
 

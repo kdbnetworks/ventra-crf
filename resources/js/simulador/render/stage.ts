@@ -129,13 +129,19 @@ export async function createLungStage({canvas}: {canvas: HTMLCanvasElement}) {
   let texel = (2 * EXT) / sun.shadow.mapSize.x;
 
   const desvio = {x: 0, y: 0};
+  // o palco (ADR-009 D-149): o 3D ocupa a janela inteira, e o tórax vai para o centro do espaço livre entre os
+  // cartões, com o tamanho dele. dx e dy deslocam a imagem (px do quadro); k é o zoom da câmera, que não muda a
+  // perspectiva. A projeção dos rótulos e a escolha do órgão usam a mesma câmera e acompanham sozinhas.
+  const palco = {dx: 0, dy: 0, k: 1};
+  const setPalco = (dx: number, dy: number, k: number) => Object.assign(palco, {dx, dy, k});
   const frame = (st: BodyState, cam: CameraPose) => {
     torax.update(st);
     acino.update(st);
     camera.position.set(cam.tx + cam.d * Math.cos(cam.el) * Math.sin(cam.az), cam.ty + cam.d * Math.sin(cam.el), cam.tz + cam.d * Math.cos(cam.el) * Math.cos(cam.az));
     camera.lookAt(cam.tx, cam.ty, cam.tz);
-    desvio.x = -(cam.sx ?? 0);
-    desvio.y = -(cam.sy ?? 0);
+    camera.zoom = palco.k;
+    desvio.x = -(cam.sx ?? 0) * palco.k - palco.dx;
+    desvio.y = -(cam.sy ?? 0) * palco.k - palco.dy;
     camera.setViewOffset(size.w, size.h, desvio.x, desvio.y, size.w, size.h);
     camera.updateMatrixWorld();
     groundMat.uniforms.uC.value.set(cam.tx, 0, cam.tz);
@@ -208,5 +214,5 @@ export async function createLungStage({canvas}: {canvas: HTMLCanvasElement}) {
     const i = Math.round(px[0] / 30) - 1;
     return px[3] > 0 && i >= 0 && i < ORGAOS.length ? ORGAOS[i] : null;
   };
-  return {renderer, scene, camera, torax, acino, sun, resize, frame, project, pick, size, setQuality};
+  return {renderer, scene, camera, torax, acino, sun, resize, frame, project, pick, size, setQuality, setPalco};
 }

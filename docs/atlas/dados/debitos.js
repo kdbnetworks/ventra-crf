@@ -85,18 +85,23 @@ ATLAS.registrar("debitos", {
   {
    "id": "DT-05",
    "n": 5,
-   "estado": "aberto",
-   "quitacao": null,
+   "estado": "quitado",
+   "quitacao": {
+    "data": "29/12/2026",
+    "commit": null
+   },
    "no_livro": true,
-   "debito_md": "No espirograma, «CC» e «CRF est.» se sobrepõem quando a CC fica logo acima da CRF",
+   "debito_md": "~~No espirograma, «CC» e «CRF est.» se sobrepõem quando a CC fica logo acima da CRF~~ **Quitado em 29/12/2026** pela [ADR-009](/docs/adrs/ADR-009.md) §5: a CRF fica à esquerda e a CC à direita, e os dois rótulos ficam dentro do quadro. Commit: o da ADR-009",
    "modo_md": "rótulos ilegíveis na SDRA com PEEP 10 (tour, 72–78 s) e, com idade alta, em qualquer cenário",
    "prioridade": "baixa",
    "prioridade_classe": "baixa",
    "origem_md": "[KB-002 §2](/docs/kb/KB-002-simulador.md)",
-   "gatilho_md": "",
-   "gatilho_adr": null,
+   "gatilho_md": "quitado aqui: a CRF fica à esquerda e a CC à direita, e os dois rótulos ficam dentro do quadro (§5)",
+   "gatilho_adr": "ADR-009",
    "extras": {},
-   "citado_em": []
+   "citado_em": [
+    "ADR-009"
+   ]
   },
   {
    "id": "DT-06",
@@ -163,7 +168,9 @@ ATLAS.registrar("debitos", {
    "gatilho_md": "",
    "gatilho_adr": null,
    "extras": {},
-   "citado_em": []
+   "citado_em": [
+    "ADR-009"
+   ]
   },
   {
    "id": "DT-10",
@@ -272,7 +279,8 @@ ATLAS.registrar("debitos", {
    "gatilho_adr": "ADR-004",
    "extras": {},
    "citado_em": [
-    "ADR-004"
+    "ADR-004",
+    "ADR-009"
    ]
   },
   {
@@ -363,7 +371,8 @@ ATLAS.registrar("debitos", {
    "gatilho_adr": "ADR-004",
    "extras": {},
    "citado_em": [
-    "ADR-004"
+    "ADR-004",
+    "ADR-009"
    ]
   },
   {
@@ -453,7 +462,8 @@ ATLAS.registrar("debitos", {
    "gatilho_adr": "ADR-004",
    "extras": {},
    "citado_em": [
-    "ADR-004"
+    "ADR-004",
+    "ADR-009"
    ]
   },
   {
@@ -564,16 +574,20 @@ ATLAS.registrar("debitos", {
    "citado_em": [
     "ADR-007",
     "ADR-008",
+    "ADR-009",
     "KB-002"
    ]
   },
   {
    "id": "DT-32",
    "n": 32,
-   "estado": "aberto",
-   "quitacao": null,
+   "estado": "quitado",
+   "quitacao": {
+    "data": "29/12/2026",
+    "commit": null
+   },
    "no_livro": true,
-   "debito_md": "O texto do console não cresce: o seletor de tamanho vale só para a tabela ao vivo. O console é um quadro fixo, e a letra 10 % maior dá 56 colisões de texto em 1600 × 900",
+   "debito_md": "~~O texto do console não cresce: o seletor de tamanho vale só para a tabela ao vivo. O console é um quadro fixo, e a letra 10 % maior dá 56 colisões de texto em 1600 × 900~~ **Quitado em 29/12/2026** pela [ADR-009](/docs/adrs/ADR-009.md) `D-147`: o console virou cartões em grade, e o seletor vale para a página inteira. Commit: o da ADR-009",
    "modo_md": "quem precisa de letra maior lê os números na tabela, não no console",
    "prioridade": "média",
    "prioridade_classe": "media",
@@ -582,7 +596,8 @@ ATLAS.registrar("debitos", {
    "gatilho_adr": "ADR-008",
    "extras": {},
    "citado_em": [
-    "ADR-008"
+    "ADR-008",
+    "ADR-009"
    ]
   },
   {
@@ -591,7 +606,7 @@ ATLAS.registrar("debitos", {
    "estado": "aberto",
    "quitacao": null,
    "no_livro": true,
-   "debito_md": "A tabela ao vivo diz a origem de cada número (cenário, controle, calculado), não a fonte bibliográfica dele. As fontes dos cenários estão em comentários de `core/cenarios.ts` e no Atlas",
+   "debito_md": "A tabela ao vivo diz a origem de cada número (cenário, controle, calculado), não a fonte bibliográfica dele. As fontes dos cenários estão em comentários de `core/cenarios.ts` e no Atlas. Desde a [ADR-009](/docs/adrs/ADR-009.md), a tabela é o segundo bloco do COPIAR",
    "modo_md": "quem lê a tabela precisa ir ao Atlas para saber de onde vem um número",
    "prioridade": "baixa",
    "prioridade_classe": "baixa",
@@ -600,7 +615,116 @@ ATLAS.registrar("debitos", {
    "gatilho_adr": "ADR-008",
    "extras": {},
    "citado_em": [
-    "ADR-008"
+    "ADR-008",
+    "ADR-009"
+   ]
+  },
+  {
+   "id": "DT-34",
+   "n": 34,
+   "estado": "aberto",
+   "quitacao": null,
+   "no_livro": true,
+   "debito_md": "A espirometria forçada não é modelada: CVF, VEF₁, VEF₁/CVF, PFE e FEF25–75 ficam vazios no laudo. O modelo tem um compartimento e uma resistência fixa, sem a compressão dinâmica das vias aéreas",
+   "modo_md": "o laudo da espirometria mostra só a parte lenta, e a forçada é a que os estudantes mais leem; o mesmo limite do `DT-25`",
+   "prioridade": "média",
+   "prioridade_classe": "media",
+   "origem_md": "[ADR-009](/docs/adrs/ADR-009.md) `D-145`",
+   "gatilho_md": "um modelo com limitação de fluxo expiratório (ponto de igual pressão), que é o mesmo do `DT-25`",
+   "gatilho_adr": "ADR-009",
+   "extras": {},
+   "citado_em": [
+    "ADR-009"
+   ]
+  },
+  {
+   "id": "DT-35",
+   "n": 35,
+   "estado": "aberto",
+   "quitacao": null,
+   "no_livro": true,
+   "debito_md": "O previsto dos laudos é o caso de referência no cenário NORMAL (Lessa 2021), sem equação de referência (GLI, Pereira 2007), limite inferior nem escore z",
+   "modo_md": "o % do previsto do laudo simulado não é o de um laudo real; no NORMAL, ele dá sempre 100 %",
+   "prioridade": "média",
+   "prioridade_classe": "media",
+   "origem_md": "[ADR-009](/docs/adrs/ADR-009.md) `D-145`",
+   "gatilho_md": "o caso configurável da versão com conta (`DT-20`) e as equações de referência calculando (`DT-15`)",
+   "gatilho_adr": "ADR-009",
+   "extras": {},
+   "citado_em": [
+    "ADR-009"
+   ]
+  },
+  {
+   "id": "DT-36",
+   "n": 36,
+   "estado": "aberto",
+   "quitacao": null,
+   "no_livro": true,
+   "debito_md": "A gasometria arterial (pH, PaO₂, PaCO₂, HCO₃⁻) e o EtCO₂ não são modelados. A aba GASOMETRIA mostra o gás alveolar, a SaO₂ e o shunt do modelo, e o EtCO₂ do monitor fica vazio",
+   "modo_md": "o elo entre a CRF e a gasometria, uma das perguntas da banca, aparece só pelo gás alveolar",
+   "prioridade": "média",
+   "prioridade_classe": "media",
+   "origem_md": "[ADR-009](/docs/adrs/ADR-009.md) `D-144`",
+   "gatilho_md": "um modelo do sangue arterial e do espaço morto",
+   "gatilho_adr": "ADR-009",
+   "extras": {},
+   "citado_em": [
+    "ADR-009"
+   ]
+  },
+  {
+   "id": "DT-37",
+   "n": 37,
+   "estado": "aberto",
+   "quitacao": null,
+   "no_livro": true,
+   "debito_md": "O ventilador só tem modo espontâneo com CPAP. Pplat, Crs estática, R e auto-PEEP medidas em pausa ficam vazias",
+   "modo_md": "a tela do ventilador não mostra a mecânica que se mede à beira do leito com o paciente passivo",
+   "prioridade": "média",
+   "prioridade_classe": "media",
+   "origem_md": "[ADR-009](/docs/adrs/ADR-009.md) `D-144`",
+   "gatilho_md": "um cenário de ventilação controlada, com pausa inspiratória e expiratória (a ideia está no KB-002 §4)",
+   "gatilho_adr": "ADR-009",
+   "extras": {},
+   "citado_em": [
+    "ADR-009"
+   ]
+  },
+  {
+   "id": "DT-38",
+   "n": 38,
+   "estado": "aberto",
+   "quitacao": null,
+   "no_livro": true,
+   "debito_md": "O custo do vidro (desfoque de 16 px atrás de cada cartão) na GPU não foi medido, e o contraste dele depende do que está atrás: sobre o pulmão, o texto laranja cai para 3,3:1",
+   "modo_md": "numa GPU fraca, o desfoque pode pesar no quadro; um cartão arrastado para cima do 3D fica com texto abaixo de 4,5:1",
+   "prioridade": "média",
+   "prioridade_classe": "media",
+   "origem_md": "[ADR-009](/docs/adrs/ADR-009.md) `D-140` · §4",
+   "gatilho_md": "medir o custo por quadro com e sem desfoque, e decidir a opacidade de um cartão sobre o 3D",
+   "gatilho_adr": "ADR-009",
+   "extras": {},
+   "citado_em": [
+    "ADR-009"
+   ]
+  },
+  {
+   "id": "DT-39",
+   "n": 39,
+   "estado": "aberto",
+   "quitacao": null,
+   "no_livro": true,
+   "debito_md": "Os cartões só se arrastam, mudam de tamanho e se dobram com o ponteiro. O arranjo livre fica no navegador",
+   "modo_md": "quem usa só o teclado não arruma os cartões; o arranjo não acompanha a pessoa em outro computador",
+   "prioridade": "baixa",
+   "prioridade_classe": "baixa",
+   "origem_md": "[ADR-009](/docs/adrs/ADR-009.md) `D-140` · `D-141`",
+   "gatilho_md": "atalhos de teclado para mover e redimensionar, e o arranjo guardado na conta, na versão com conta",
+   "gatilho_adr": "ADR-009",
+   "extras": {},
+   "citado_em": [
+    "ADR-009"
    ]
   }
  ],
