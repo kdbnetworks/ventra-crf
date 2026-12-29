@@ -29,9 +29,13 @@ Um único modelo move tudo: o tórax 3D, os gráficos e os números saem da mesm
 - **Vistas**: geral, frente, lado, árvore (vidro), diafragma, alvéolo (ácino ampliado com dois alvéolos de Laplace).
 - **Exibição**: rótulos com guias, vidro, corte coronal, costelas, órbita.
 - **Tour automático** de 116 s com cursor; qualquer clique assume o controle, e 25 s parados o devolvem ao tour.
+- **Tabela ao vivo**: uma barra lateral colapsável, recolhida na borda direita, com todos os parâmetros do quadro, a
+  origem de cada um (cenário, controle ou calculado) e três tamanhos de texto. Ela abre pela faixa, pelo botão TABELA
+  AO VIVO, no cabeçalho, ou pela tecla P; cada grupo abre e fecha pelo título. O botão COPIAR copia a tabela para
+  colar numa planilha. `?tabela` na URL abre a página com ela aberta. Ler a tabela não assume o tour.
 
 Teclas: 1–6 vistas · N normal · T atelectasia · D DPOC · H homem · M mulher · V cap. vital · O pré-O₂ · S surfactante ·
-R rótulos · G vidro · C corte · K costelas · B órbita.
+R rótulos · G vidro · C corte · K costelas · B órbita · P tabela ao vivo.
 A qualidade se ajusta sozinha pelo custo medido de cada quadro. `?q=0`, `?q=1` ou `?q=2` na URL fixa um nível
 (0 é o mais alto) e desliga o ajuste.
 

@@ -212,7 +212,9 @@ ATLAS.registrar("decisoes", {
     "ADR-002",
     "ADR-003",
     "ADR-005",
+    "ADR-008",
     "D-11",
+    "D-131",
     "DT-15",
     "DT-16",
     "DT-17",
@@ -225,11 +227,12 @@ ATLAS.registrar("decisoes", {
     "DT-26",
     "DT-27"
    ],
-   "linhas": 208,
+   "linhas": 209,
    "citado_por": [
     "ADR-002",
     "ADR-006",
     "ADR-007",
+    "ADR-008",
     "KB-002",
     "spec-drivers"
    ]
@@ -271,7 +274,7 @@ ATLAS.registrar("decisoes", {
     "DT-18",
     "DT-19"
    ],
-   "linhas": 70,
+   "linhas": 72,
    "citado_por": [
     "ADR-004",
     "KB-002"
@@ -394,6 +397,56 @@ ATLAS.registrar("decisoes", {
    ],
    "linhas": 225,
    "citado_por": [
+    "ADR-008",
+    "KB-002"
+   ]
+  },
+  {
+   "id": "ADR-008",
+   "n": 8,
+   "titulo": "Legibilidade: contraste, tabela ao vivo e tamanho do texto",
+   "arquivo": "docs/adrs/ADR-008.md",
+   "status_md": "**proposta em 28/12/2026**, implementada para revisão. O pedido é da Julia, desta data: aumentar o contraste dos valores e das legendas, que contra o fundo ficavam quase imperceptíveis; uma tabela ao vivo com todos os parâmetros numa barra lateral; um seletor de tamanho de fonte. Três acertos pequenos vieram no mesmo pedido (§5).",
+   "status": "proposta",
+   "status_data": "28/12/2026",
+   "tese_md": "O console é um quadro fixo de 1600 × 900 que escala com a janela (`D-110`). As legendas têm de 7,4 a 9 px nesse\nquadro. Numa tela de 1366 × 768, a escala é 0,85. Ali, uma legenda de 7,6 px aparece com 6,5 px.\n\nO problema maior era a cor. O cinza das legendas e das unidades (`#9b8f80`) tinha contraste de 3,0:1 contra o\npainel e de 2,6:1 contra o fundo. O WCAG 2 pede 4,5:1 para texto pequeno. O laranja dos rótulos de CRF ficava em\n3,5:1. O texto branco do botão ligado ficava em 3,7:1.\n\nA letra do console não tem como crescer sem colidir, porque o quadro já está cheio (§2, `D-134`). Por isso os números\nganham um segundo lugar, a tabela ao vivo, onde o texto reflui e pode crescer.",
+   "secoes": [
+    "1. Tese",
+    "2. Decisões",
+    "3. O que muda em cada arquivo",
+    "4. Débitos",
+    "5. Os três acertos do mesmo pedido",
+    "6. Ratificação",
+    "7. Conferência (28/12/2026)"
+   ],
+   "decisoes": [
+    "D-130",
+    "D-131",
+    "D-132",
+    "D-133",
+    "D-134"
+   ],
+   "debitos": [
+    "DT-32",
+    "DT-33"
+   ],
+   "faixas": [
+    "D-130 a D-134"
+   ],
+   "cita": [
+    "ADR-004",
+    "ADR-007",
+    "D-62",
+    "D-110",
+    "DT-02",
+    "DT-18",
+    "DT-31",
+    "DT-32",
+    "DT-33"
+   ],
+   "linhas": 117,
+   "citado_por": [
+    "ADR-004",
     "KB-002"
    ]
   }
@@ -756,7 +809,7 @@ ATLAS.registrar("decisoes", {
    "n": 62,
    "adr": "ADR-004",
    "titulo": "Os textos dos cenários foram revistos",
-   "md": "com a regra de texto de produto da casa: uma afirmação por\nfrase, verbo do que a coisa faz e nenhuma linguagem de diagnóstico ou de prescrição. A obesidade deixou de ser\n«caixa pesada e rígida»: o título agora é «pulmão em volume baixo», porque quem perde complacência é o pulmão. O\nrodapé troca «valores didáticos · adulto ~70 kg» por «volumes de Lessa 2021 · sentado».",
+   "md": "com a regra de texto de produto da casa: uma afirmação por\nfrase, verbo do que a coisa faz e nenhuma linguagem de diagnóstico ou de prescrição. A obesidade deixou de ser\n«caixa pesada e rígida»: o título agora é «pulmão em volume baixo», porque quem perde complacência é o pulmão. O\nrodapé troca «valores didáticos · adulto ~70 kg» por «volumes de Lessa 2021 · sentado». (O rodapé mudou de novo na\n[ADR-008](/docs/adrs/ADR-008.md), `D-131`: agora diz «volumes de referência: Lessa 2021», sem a postura.)",
    "secao": "4. As respostas da Julia (28/12/2026)"
   },
   {
@@ -950,6 +1003,46 @@ ATLAS.registrar("decisoes", {
    "titulo": "O tour aperta os botões nos lugares novos, com o mesmo roteiro e a mesma duração (116 s)",
    "md": "Cada\npasso que hoje troca de vista passa a trocar a tela ou a vista. O passo do surfactante passa a acontecer dentro do\nALVÉOLO.",
    "secao": "2. Decisões"
+  },
+  {
+   "id": "D-130",
+   "n": 130,
+   "adr": "ADR-008",
+   "titulo": "Todo texto do console tem contraste de 4,5:1 ou mais",
+   "md": "contra o painel e, quando fica solto sobre o\n3D, contra o fundo. As cores de traço e de preenchimento não mudam; o texto ganha versões próprias.\n\n| Papel | Antes | Agora | Painel | Fundo |\n| --- | --- | --- | --- | --- |\n| legenda, unidade, número do painel, nota de chão | `#9b8f80` | `#645a4d` | 3,0 → 6,4 | 2,6 → 5,5 |\n| texto laranja (CRF, PEEP, PLEURA) | `#e3562a` | `#b8441d` | 3,5 → 5,1 | — |\n| texto azul (CC, Pcw, caixa) | `#3c79a8` | `#2b5f86` | 4,4 → 6,4 | — |\n| fundo do botão ligado, com texto branco | `#e3562a` | `#c94a22` | 3,7 → 4,7 | — |\n\nO painel efetivo é `#fcf8f2`: o branco a 95 % sobre o fundo `#f2e6d2`. O traço das escalas continua em\n`#9b8f80`, agora como `tick`. O vermelho de texto (`#c0392b`) já passava, com 5,1:1, e fica como estava. O laranja da marca\nno cabeçalho também não muda.",
+   "secao": "2. Decisões"
+  },
+  {
+   "id": "D-131",
+   "n": 131,
+   "adr": "ADR-008",
+   "titulo": "O rodapé diz «VOLUMES DE REFERÊNCIA: LESSA 2021», sem a postura",
+   "md": "Nos cenários deitados, o rodapé\ndizia «SENTADO» e o painel 01 dizia «DEITADO». As duas palavras estavam certas: o rodapé falava da medida de\nreferência, e o painel, do cenário. Lidas lado a lado, pareciam uma contradição. A postura do cenário fica no\npainel 01. A da medida de referência fica na tabela, na linha «Postura da medida de referência». Esta decisão\nsubstitui o trecho do rodapé da `D-62`.",
+   "secao": "2. Decisões"
+  },
+  {
+   "id": "D-132",
+   "n": 132,
+   "adr": "ADR-008",
+   "titulo": "A tabela ao vivo é uma barra lateral à direita, colapsável",
+   "md": "A Julia pediu a barra colapsável na\nrevisão do mesmo dia.\n- Recolhida, ela fica numa faixa de 30 px na borda, com o nome na vertical. É assim que a página abre.\n- Ela abre por um clique na faixa, pelo botão TABELA AO VIVO, no cabeçalho, pela tecla P ou com `?tabela` na URL.\n  O botão › recolhe a barra de volta.\n- Aberta, ela tira a largura dela da janela. O console se refaz no que sobra. Se sobrarem menos de 480 px, ela\n  cobre o console.\n- Cada grupo da tabela abre e fecha pelo título dele.\n- Abrir, rolar e mudar o tamanho do texto não assumem o tour: ler os números não mexe no simulador.\n- O botão não é um `ButtonKey`. O tour não passa por ele.",
+   "secao": "2. Decisões"
+  },
+  {
+   "id": "D-133",
+   "n": 133,
+   "adr": "ADR-008",
+   "titulo": "A tabela traz todos os parâmetros do quadro, em 49 linhas e sete grupos",
+   "md": "caso e cenário, volumes,\ncapacidade de fechamento, mecânica, pressões agora, ventilação e gases, e coração.\n- Cada linha tem a sigla da tela, o nome por extenso, o valor com a unidade e a origem.\n- A origem é uma de três: **cenário**, a entrada do cenário escolhido; **controle**, o que se ajusta no console;\n  **calculado**, o que sai do modelo a cada quadro.\n- Os números passam por `fmt()` e são os mesmos do console.\n- Aberta, a tabela se atualiza cinco vezes por segundo. Recolhida, ela não escreve nada.\n- O botão COPIAR põe a tabela na área de transferência como texto separado por tabulação, para colar numa\n  planilha.\n- A FC aparece como «ilustrativa», porque a página não tem modelo cardíaco (`DT-31`).\n- As linhas são sempre as mesmas, na mesma ordem, em todo caso, cenário e manobra. `ui/tabela.test.ts` confere\n  isso.",
+   "secao": "2. Decisões"
+  },
+  {
+   "id": "D-134",
+   "n": 134,
+   "adr": "ADR-008",
+   "titulo": "O seletor de tamanho do texto vale para a tabela",
+   "md": "São três tamanhos: A, A+ e A++, com 100, 125 e\n150 % da letra e a barra com 360, 410 e 460 px. O navegador guarda a escolha.\n- O console não muda de tamanho. Com a letra 10 % maior, a varredura do DOM em 1600 × 900 achou 56 colisões de\n  texto. Com 20 %, achou 74. Exemplos: o título do painel 01 com o número dele, τ com a PAO₂, o botão da tabela\n  com a marca.\n- Para o console crescer, ele precisa de outro desenho, com painéis que se rearranjam (`DT-32`).",
+   "secao": "2. Decisões"
   }
  ],
  "faixas": [
@@ -1067,6 +1160,24 @@ ATLAS.registrar("decisoes", {
    "ate": 129,
    "assunto_md": "—",
    "veiculo": "ADR-007",
+   "estado_md": "livres; não usados",
+   "livre": true
+  },
+  {
+   "faixa_md": "`D-130`–`D-134`",
+   "de": 130,
+   "ate": 134,
+   "assunto_md": "Legibilidade: contraste, tabela ao vivo e tamanho do texto",
+   "veiculo": "ADR-008",
+   "estado_md": "**proposta 28/12/2026**, implementada para revisão",
+   "livre": false
+  },
+  {
+   "faixa_md": "`D-135`–`D-139`",
+   "de": 135,
+   "ate": 139,
+   "assunto_md": "—",
+   "veiculo": "ADR-008",
    "estado_md": "livres; não usados",
    "livre": true
   }

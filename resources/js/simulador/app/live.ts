@@ -7,6 +7,7 @@ import {createLung, laplace, SCEN_KEYS, tension, volumes, type Command, type Sce
 import {warmUp} from '../kit/warm.ts';
 import {ACINO_X} from '../render/acino.ts';
 import {sistole} from '../ui/ecg.ts';
+import {createTabela} from '../ui/tabela.ts';
 import {ORGAO_NOME, ORGAOS, type Orgao} from '../render/estado.ts';
 import {createLungStage, type CameraPose} from '../render/stage.ts';
 import {ACTIONS, createConsole, DISPLAY, fmt, ORGAO_ACOES, SCEN_LABEL, TELAS, VISTAS, type Action, type ButtonKey, type Callout, type Cursor, type Display, type OrgaoAcao, type Point, type SliderKey, type Tela, type Vista} from '../ui/console.ts';
@@ -45,7 +46,7 @@ html,body{background:#f2e6d2;overflow:hidden}
 .tourchip i{display:block;width:6px;height:6px;border-radius:50%;background:#e3562a}
 .tourchip.on i{animation:blink 1.2s steps(2) infinite}
 @keyframes blink{50%{opacity:.15}}
-.turn{position:fixed;left:0;right:0;bottom:18px;text-align:center;font:600 12px/1.4 'JetBrains Mono',monospace;letter-spacing:1px;color:#9b8f80;text-transform:uppercase;display:none}
+.turn{position:fixed;left:0;right:0;bottom:18px;text-align:center;font:600 12px/1.4 'JetBrains Mono',monospace;letter-spacing:1px;color:#645a4d;text-transform:uppercase;display:none}
 @media (orientation:portrait) and (max-width:820px){.turn{display:block}}
 `;
 
@@ -153,6 +154,8 @@ export async function runLive() {
   app.appendChild(canvas);
   const st = await createLungStage({canvas});
   const ui = createConsole(app);
+  // a tabela ao vivo (ADR-008 D-132): aberta, ela tira a largura dela da janela e o quadro se refaz no que sobra
+  const tabela = createTabela({top, mudou: () => fit()});
 
   // ------------------------------------------------------------ qualidade
   // O nível sai do custo medido de um quadro (JS + GPU, com a GPU sincronizada), não do intervalo entre quadros:
@@ -175,12 +178,15 @@ export async function runLive() {
   let scale = 1;
   // a janela inteira (ADR-007 D-110): o quadro cresce na largura ou na altura até a proporção da janela; o 3D o
   // preenche, e os grupos do console se prendem às bordas. A escala é a de antes, a menor das duas razões.
+  // Com a tabela aberta, o quadro usa a largura que sobra; se sobrar menos de 480 px, a tabela cobre o console.
   const fit = () => {
     const h = innerHeight - top;
-    const asp = innerWidth / h;
+    const livre = innerWidth - tabela.largura();
+    const wv = livre >= 480 ? livre : innerWidth;
+    const asp = wv / h;
     const Wd = Math.max(W, H * asp);
     const Hd = Math.max(H, W / asp);
-    scale = innerWidth / Wd;
+    scale = wv / Wd;
     Object.assign(app.style, {width: `${Wd}px`, height: `${Hd}px`, transform: `translate(0px, ${top}px) scale(${scale})`});
     st.resize(Wd, Hd, clamp((devicePixelRatio || 1) * scale, 0.75, TIERS[tier].pr));
     ui.layout(Wd, Hd);
@@ -192,6 +198,10 @@ export async function runLive() {
   };
   applyTier();
   addEventListener('resize', fit);
+  // ?tabela abre a página com a tabela aberta, para um link de estudo
+  if (new URLSearchParams(location.search).has('tabela')) tabela.abrir(true);
+  ui.tabelaBtn.addEventListener('pointerdown', (e) => e.stopPropagation());
+  ui.tabelaBtn.addEventListener('click', () => tabela.alternar());
   // a medição: de tempos em tempos espera a GPU acabar o quadro (ler um pixel força isso) e cronometra o quadro
   // inteiro. Cinco por segundo enquanto afina, depois uma a cada 2 s para acompanhar janela e aquecimento. O
   // espaçamento é por relógio, não por quadros: numa página lenta os quadros rareiam e a reação atrasaria.
@@ -468,6 +478,11 @@ export async function runLive() {
   addEventListener('keydown', (e) => {
     if (e.altKey || e.ctrlKey || e.metaKey) return;
     const key = e.key.toLowerCase();
+    if (key === 'p') {
+      tabela.alternar();
+      e.preventDefault();
+      return;
+    }
     const map: Record<string, ButtonKey> = {1: 'geral', 2: 'frente', 3: 'lado', 4: 'baixo', 5: 'torax', 6: 'arvore', 7: 'alveolo', i: 'isolar', u: 'tudo', v: 'cv', h: 'homem', m: 'mulher', o: 'preox', s: 'surf', r: 'labels', g: 'vidro', c: 'corte', k: 'costelas', b: 'orbit', n: 'normal', d: 'dpoc', t: 'atelectasia'};
     const k = map[key];
     if (!k) return;
@@ -615,6 +630,8 @@ export async function runLive() {
       return {...c, sub, at, label: [c.label[0] + ox, c.label[1] + oy] as Point, o: LABELS.colaterais.includes(c) ? col * ss(0.9, 1.5, since) : lab};
     });
     ui.update({m, mode: cmd.mode, caso, preox: cmd.preox, surf: cmd.surf, peep: cmd.peep, age: cmd.age, tela, vista, escolhido: escolhido && ORGAO_NOME[escolhido], isolando: !!isolado || ocultos.size > 0, t: T, fc, display: Object.fromEntries(DISPLAY.map((x) => [x, disp[x].on])) as Record<Display, number>, callouts, cursor});
+    tabela.update({m, mode: cmd.mode, caso, preox: cmd.preox, surf: cmd.surf, peep: cmd.peep, age: cmd.age, fc});
+    ui.marcarTabela(tabela.aberta());
     if (tourChip.classList.contains('on') !== AP.on || !tourChip.firstChild) {
       tourChip.classList.toggle('on', AP.on);
       tourChip.innerHTML = AP.on ? '<i></i>TOUR AUTOMÁTICO · CLIQUE PARA ASSUMIR' : '▶ RETOMAR O TOUR';

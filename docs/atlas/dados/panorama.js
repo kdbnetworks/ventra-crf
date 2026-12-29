@@ -94,7 +94,9 @@ ATLAS.registrar("panorama", {
     "console.test.ts",
     "console.ts",
     "ecg.test.ts",
-    "ecg.ts"
+    "ecg.ts",
+    "tabela.test.ts",
+    "tabela.ts"
    ],
    "pastas": []
   },
@@ -139,6 +141,7 @@ ATLAS.registrar("panorama", {
   "docs/adrs/ADR-005.md",
   "docs/adrs/ADR-006.md",
   "docs/adrs/ADR-007.md",
+  "docs/adrs/ADR-008.md",
   "docs/kb/KB-001-validacao-anatomia-3d.md",
   "docs/kb/KB-002-simulador.md",
   "docs/kb/subsidios/2026-12-28-crf-subsidios-2-covid-demografia-atipicos.md",

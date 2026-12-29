@@ -6,7 +6,11 @@ import {CASO_KEYS, type CasoKey} from '../core/cenarios.ts';
 import {PL, Pcw, Prs, SCEN_KEYS, type Mode, type Reading, type ScenarioKey} from '../core/lung.ts';
 import {ecg} from './ecg.ts';
 
-export const C = {ink: '#2a2521', mute: '#9b8f80', faint: '#d9cdbb', line: '#eadfcd', panel: 'rgba(252,249,244,.95)', or: '#e3562a', green: '#2fa36b', blue: '#3c79a8', red: '#c0392b', pink: '#e39a8c'};
+// As cores de texto têm contraste de 4,5:1 ou mais contra o painel, e as que ficam soltas sobre o 3D, contra o fundo
+// (ADR-008 D-130). mute era #9b8f80 (3,0:1 no painel, 2,6:1 no fundo) e continua só nos traços, como tick. O laranja,
+// o azul e o vermelho de traço e de preenchimento ficam; orT e blueT são as versões de texto, e orOn é o fundo do
+// botão ligado, com o texto branco a 4,7:1.
+export const C = {ink: '#2a2521', mute: '#645a4d', tick: '#9b8f80', faint: '#d9cdbb', line: '#eadfcd', panel: 'rgba(252,249,244,.95)', or: '#e3562a', orT: '#b8441d', orOn: '#c94a22', green: '#2fa36b', blue: '#3c79a8', blueT: '#2b5f86', red: '#c0392b', pink: '#e39a8c'};
 // ADR-007 D-111: a TELA é o que se vê; a VISTA, de onde se olha; NESTA TELA, o que só vale na tela aberta
 export const TELAS = ['torax', 'arvore', 'alveolo'] as const;
 export type Tela = (typeof TELAS)[number];
@@ -335,11 +339,19 @@ export function createConsole(app: HTMLElement) {
   add(`<div style="position:absolute;left:936px;top:770px;width:1px;height:78px;background:${C.line}"></div>`);
   const spring = add(`<svg style="position:absolute;left:948px;top:768px" width="210" height="86"></svg>`);
 
+  // ------------------------------------------------------------ o botão da tabela ao vivo (ADR-008 D-132)
+  // no cabeçalho, antes da marca, preso à direita como ela; a tecla P faz o mesmo. Não é um ButtonKey: abrir a
+  // tabela não mexe no simulador nem assume o tour.
+  grupo('RT');
+  const tabelaW = largura('TABELA AO VIVO');
+  const tabelaBtn = add(`<div class="bt" style="left:${1340 - tabelaW}px;top:42px;width:${tabelaW}px;height:23px" title="Tabela ao vivo (P)">TABELA AO VIVO</div>`);
+  let tabelaOn = false;
+
   // ------------------------------------------------------------ rodapé e notas de chão
   grupo('LB');
   add(`<div class="sm" style="position:absolute;left:27px;top:882px;letter-spacing:2.2px">ESTUDO DIRIGIDO &nbsp;·&nbsp; ANATOMIA BODYPARTS3D E HRA, CC BY 4.0 &nbsp;·&nbsp; ENTRADA ÚNICA: PMUS</div>`);
   grupo('RB');
-  add(`<div class="sm" style="position:absolute;right:28px;top:882px;letter-spacing:2.2px">VOLUMES DE LESSA 2021 · SENTADO <span style="color:${C.or}">//////</span></div>`);
+  add(`<div class="sm" style="position:absolute;right:28px;top:882px;letter-spacing:2.2px">VOLUMES DE REFERÊNCIA: LESSA 2021 <span style="color:${C.or}">//////</span></div>`);
   // Autoria (ADR-005 D-75): centrada no vão entre os dois textos do rodapé; a nota completa está no README.
   grupo('CB');
   add(`<a class="sm" href="${CREDITOS.url}" target="_blank" rel="noopener" title="${CREDITOS.nota}" style="position:absolute;left:955px;top:882px;transform:translateX(-50%);pointer-events:auto;text-decoration:none;color:${C.mute}">${CREDITOS.linha}</a>`);
@@ -389,9 +401,9 @@ export function createConsole(app: HTMLElement) {
     ring.style.transform = `scale(${(0.35 + 0.9 * (1 - c.ring)).toFixed(3)})`;
   };
   const onBtn = (k: ButtonKey, on: boolean) => {
-    btn[k].style.background = on ? C.or : '#fffdf9';
+    btn[k].style.background = on ? C.orOn : '#fffdf9';
     btn[k].style.color = on ? '#fff' : C.ink;
-    btn[k].style.borderColor = on ? C.or : C.faint;
+    btn[k].style.borderColor = on ? C.orOn : C.faint;
   };
   let noteKey = '';
 
@@ -405,6 +417,13 @@ export function createConsole(app: HTMLElement) {
     layout,
     SL,
     sliderKnob: (k: SliderKey, u: number): Point => [SL[k].x + u * SL[k].w + OFF[SL[k].g][0], SL[k].y + OFF[SL[k].g][1]],
+    tabelaBtn,
+    /** o botão da tabela aceso quando ela está aberta */
+    marcarTabela(on: boolean) {
+      if (on === tabelaOn) return;
+      tabelaOn = on;
+      Object.assign(tabelaBtn.style, {background: on ? C.orOn : '#fffdf9', color: on ? '#fff' : C.ink, borderColor: on ? C.orOn : C.faint});
+    },
     update(s: ConsoleState) {
       const m = s.m; // leitura do modelo
       const p = m.p;
@@ -431,12 +450,12 @@ export function createConsole(app: HTMLElement) {
         h += band(crf, Math.min(p.TLC, crf + vt), C.or, 'VC', m.VTreal == null ? '—' : `${f2(m.VTreal)} L`, -5);
         h += band(Math.min(p.TLC, crf + vt), p.TLC, '#f5dccf', 'VRI', `${f1(Math.max(0, p.TLC - crf - vt))} L`);
         // escala
-        for (let v = 0; v <= VMAX; v += VMAX > 4 ? 2 : 1) h += `<line x1="${x0 - 6}" x2="${x0 - 2}" y1="${Y(v)}" y2="${Y(v)}" stroke="${C.mute}" stroke-width="1"/>` + T(x0 - 26, Y(v) + 3, `${v} L`);
+        for (let v = 0; v <= VMAX; v += VMAX > 4 ? 2 : 1) h += `<line x1="${x0 - 6}" x2="${x0 - 2}" y1="${Y(v)}" y2="${Y(v)}" stroke="${C.tick}" stroke-width="1"/>` + T(x0 - 26, Y(v) + 3, `${v} L`);
         // CPT, CRF e CC
         h += `<line x1="${x0 - 2}" x2="${x0 + w + 2}" y1="${Y(p.TLC)}" y2="${Y(p.TLC)}" stroke="${C.ink}" stroke-width="1.2"/>` + T(x0 + w + 92, Y(p.TLC) + 3, `CPT ${f1(p.TLC)}`, C.ink);
-        h += `<line x1="${x0 - 8}" x2="${x0 + w + 4}" y1="${Y(crf)}" y2="${Y(crf)}" stroke="${C.or}" stroke-width="1.4"/><line x1="${x0 + w + 80}" x2="${x0 + w + 88}" y1="${Y(crf)}" y2="${Y(crf)}" stroke="${C.or}" stroke-width="1.4"/>` + T(x0 + w + 92, Y(crf) + 3, `CRF ${f2(crf)}`, C.or);
+        h += `<line x1="${x0 - 8}" x2="${x0 + w + 4}" y1="${Y(crf)}" y2="${Y(crf)}" stroke="${C.or}" stroke-width="1.4"/><line x1="${x0 + w + 80}" x2="${x0 + w + 88}" y1="${Y(crf)}" y2="${Y(crf)}" stroke="${C.or}" stroke-width="1.4"/>` + T(x0 + w + 92, Y(crf) + 3, `CRF ${f2(crf)}`, C.orT);
         const ccY = Y(m.CC) + (Math.abs(m.CC - crf) < 0.45 ? (m.CC < crf ? 11 : -8) : 3);
-        h += `<line x1="${x0 - 8}" x2="${x0 + w + 4}" y1="${Y(m.CC)}" y2="${Y(m.CC)}" stroke="${C.blue}" stroke-width="1.2" stroke-dasharray="3 3"/><line x1="${x0 + w + 80}" x2="${x0 + w + 88}" y1="${Y(m.CC)}" y2="${Y(m.CC)}" stroke="${C.blue}" stroke-width="1.2"/>` + T(x0 + w + 92, ccY, `CC ${f2(m.CC)}`, C.blue);
+        h += `<line x1="${x0 - 8}" x2="${x0 + w + 4}" y1="${Y(m.CC)}" y2="${Y(m.CC)}" stroke="${C.blue}" stroke-width="1.2" stroke-dasharray="3 3"/><line x1="${x0 + w + 80}" x2="${x0 + w + 88}" y1="${Y(m.CC)}" y2="${Y(m.CC)}" stroke="${C.blue}" stroke-width="1.2"/>` + T(x0 + w + 92, ccY, `CC ${f2(m.CC)}`, C.blueT);
         // o volume agora
         const yv = Y(m.V);
         h += `<polygon points="${x0 - 14},${yv - 5} ${x0 - 4},${yv} ${x0 - 14},${yv + 5}" fill="${C.ink}"/>`;
@@ -462,7 +481,7 @@ export function createConsole(app: HTMLElement) {
         h += `<line x1="0" x2="${W}" y1="${Y(m.CC)}" y2="${Y(m.CC)}" stroke="${C.blue}" stroke-width="1" stroke-dasharray="2 3"/>`;
         h += `<line x1="0" x2="${W}" y1="${Y(p.TLC)}" y2="${Y(p.TLC)}" stroke="${C.faint}" stroke-width="1"/>`;
         h += `<line x1="0" x2="${W}" y1="${Y(p.RV)}" y2="${Y(p.RV)}" stroke="${C.faint}" stroke-width="1"/>`;
-        h += T(2, Y(p.TLC) + 9, 'CPT') + T(2, Y(p.RV) - 3, 'VR') + T(22, Y(m.CRF) + 9, 'CRF est.', C.or) + T(W - 20, Y(m.CC) + 9, 'CC', C.blue);
+        h += T(2, Y(p.TLC) + 9, 'CPT') + T(2, Y(p.RV) - 3, 'VR') + T(22, Y(m.CRF) + 9, 'CRF est.', C.orT) + T(W - 20, Y(m.CC) + 9, 'CC', C.blueT);
         h += `<path d="${d}" fill="none" stroke="${C.ink}" stroke-width="1.4"/>`;
         const vx = W - 1;
         h += `<circle cx="${vx}" cy="${Y(m.V)}" r="2.6" fill="${C.or}"/>`;
@@ -558,11 +577,11 @@ export function createConsole(app: HTMLElement) {
         h += path((v) => Pcw(p, v), C.blue, '4 3');
         h += path((v) => Prs(p, v), C.ink, '', 1.6);
         // PEEP e CRF
-        if (s.peep > 0.1) h += `<line x1="${x0}" x2="${W}" y1="${Yp(s.peep)}" y2="${Yp(s.peep)}" stroke="${C.or}" stroke-width="1" stroke-dasharray="2 3"/>` + T(W - 60, Yp(s.peep) - 3, `PEEP ${Math.round(s.peep)}`, C.or);
-        h += `<line x1="${X(m.CRF)}" x2="${X(m.CRF)}" y1="18" y2="78" stroke="${C.or}" stroke-width="1" stroke-dasharray="3 3"/>` + T(X(m.CRF) + 4, 28, 'CRF', C.or);
-        h += `<line x1="${X(m.CC)}" x2="${X(m.CC)}" y1="60" y2="78" stroke="${C.blue}" stroke-width="1" stroke-dasharray="2 3"/>` + T(X(m.CC) + 4, 68, 'CC', C.blue);
+        if (s.peep > 0.1) h += `<line x1="${x0}" x2="${W}" y1="${Yp(s.peep)}" y2="${Yp(s.peep)}" stroke="${C.or}" stroke-width="1" stroke-dasharray="2 3"/>` + T(W - 60, Yp(s.peep) - 3, `PEEP ${Math.round(s.peep)}`, C.orT);
+        h += `<line x1="${X(m.CRF)}" x2="${X(m.CRF)}" y1="18" y2="78" stroke="${C.or}" stroke-width="1" stroke-dasharray="3 3"/>` + T(X(m.CRF) + 4, 28, 'CRF', C.orT);
+        h += `<line x1="${X(m.CC)}" x2="${X(m.CC)}" y1="60" y2="78" stroke="${C.blue}" stroke-width="1" stroke-dasharray="2 3"/>` + T(X(m.CC) + 4, 68, 'CC', C.blueT);
         h += `<circle cx="${X(m.V)}" cy="${Yp(Math.max(-45, Math.min(60, m.Prs)))}" r="4" fill="${C.or}" stroke="#fff" stroke-width="1.2"/>`;
-        h += T(X(5.4), 14, 'PL pulmão', C.red) + T(X(5.4), 68, 'Pcw caixa', C.blue) + T(X(6.8), 46, 'Prs sistema', C.ink);
+        h += T(X(5.4), 14, 'PL pulmão', C.red) + T(X(5.4), 68, 'Pcw caixa', C.blueT) + T(X(6.8), 46, 'Prs sistema', C.ink);
         h += T(x0 + 8, 14, `V ${f2(m.V)} L · Prs ${m.Prs >= 0 ? '+' : ''}${f1(m.Prs)} cmH₂O · PL ${f1(m.PL)} · Pcw ${f1(m.Pcw)}`, C.ink);
         pv.innerHTML = h;
       }
@@ -580,10 +599,10 @@ export function createConsole(app: HTMLElement) {
         let h = T(0, 10, 'MOLA DUPLA · EQUILÍBRIO NA CRF', C.ink);
         h += `<line x1="4" x2="4" y1="22" y2="62" stroke="${C.ink}" stroke-width="2"/>`; // parede: o esterno/coluna
         h += coil(4, xP, 34, 7, C.red) + T(6, 72, 'pulmão ← retrai', C.red);
-        h += coil(xP, 200, 50, 7, C.blue) + T(118, 72, 'caixa → expande', C.blue);
+        h += coil(xP, 200, 50, 7, C.blue) + T(118, 72, 'caixa → expande', C.blueT);
         h += `<line x1="200" x2="200" y1="22" y2="62" stroke="${C.ink}" stroke-width="2"/>`;
         h += `<rect x="${xP - 3}" y="24" width="6" height="36" fill="${C.or}"/>`;
-        h += T(xP - 16, 20, 'PLEURA', C.or);
+        h += T(xP - 16, 20, 'PLEURA', C.orT);
         const xF = 30 + 150 * Math.min(1, Math.max(0, (m.CRF - p.RV) / (p.TLC - p.RV)));
         h += `<line x1="${xF}" x2="${xF}" y1="58" y2="66" stroke="${C.or}" stroke-width="1" stroke-dasharray="2 2"/>`;
         h += T(206, 84, `Ppl ${f1(m.Ppl)} cmH₂O`, C.mute, 'text-anchor="end"');

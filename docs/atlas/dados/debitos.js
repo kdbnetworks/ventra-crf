@@ -30,10 +30,10 @@ ATLAS.registrar("debitos", {
    "estado": "quitado",
    "quitacao": {
     "data": "28/12/2026",
-    "commit": null
+    "commit": "9a55895"
    },
    "no_livro": true,
-   "debito_md": "~~Na CPT, esterno e cartilagens se soltam das costelas e os pulmões passam da caixa~~ **Quitado em 28/12/2026** pela [ADR-006](/docs/adrs/ADR-006.md): cartilagens com pele, presas à costela e ao esterno; o teste de junção mede menos de 1 mm na CPT e no VR. Commit: a registrar no commit da ADR-006",
+   "debito_md": "~~Na CPT, esterno e cartilagens se soltam das costelas e os pulmões passam da caixa~~ **Quitado em 28/12/2026** pela [ADR-006](/docs/adrs/ADR-006.md): cartilagens com pele, presas à costela e ao esterno; o teste de junção mede menos de 1 mm na CPT e no VR. Commit: `9a55895`",
    "modo_md": "a manobra de capacidade vital mostra peças desencaixadas",
    "prioridade": "alta antes da banca",
    "prioridade_classe": "alta",
@@ -44,6 +44,7 @@ ATLAS.registrar("debitos", {
    "citado_em": [
     "ADR-001",
     "ADR-006",
+    "ADR-008",
     "KB-002"
    ]
   },
@@ -316,8 +317,8 @@ ATLAS.registrar("debitos", {
    "estado": "aberto",
    "quitacao": null,
    "no_livro": true,
-   "debito_md": "O `deploy/deploy.sh` não rodou no servidor, e o Node do servidor não foi conferido para o Vite 8",
-   "modo_md": "o primeiro deploy pode parar no build dos assets",
+   "debito_md": "O `deploy/deploy.sh` não rodou no servidor. O Node do servidor foi conferido em 28/12/2026: é o 20.20.2, que atende ao Vite 8 (pede 20.19 ou mais)",
+   "modo_md": "o primeiro deploy pode parar numa etapa que nunca rodou lá: o dono e o grupo das pastas no Plesk, o banco ou o `.env`",
    "prioridade": "alta",
    "prioridade_classe": "alta",
    "origem_md": "[ADR-005](/docs/adrs/ADR-005.md)",
@@ -325,7 +326,8 @@ ATLAS.registrar("debitos", {
    "gatilho_adr": "ADR-005",
    "extras": {},
    "citado_em": [
-    "ADR-005"
+    "ADR-005",
+    "ADR-008"
    ]
   },
   {
@@ -561,7 +563,44 @@ ATLAS.registrar("debitos", {
    "extras": {},
    "citado_em": [
     "ADR-007",
+    "ADR-008",
     "KB-002"
+   ]
+  },
+  {
+   "id": "DT-32",
+   "n": 32,
+   "estado": "aberto",
+   "quitacao": null,
+   "no_livro": true,
+   "debito_md": "O texto do console não cresce: o seletor de tamanho vale só para a tabela ao vivo. O console é um quadro fixo, e a letra 10 % maior dá 56 colisões de texto em 1600 × 900",
+   "modo_md": "quem precisa de letra maior lê os números na tabela, não no console",
+   "prioridade": "média",
+   "prioridade_classe": "media",
+   "origem_md": "[ADR-008](/docs/adrs/ADR-008.md)",
+   "gatilho_md": "um console com painéis que se rearranjam conforme a janela e o tamanho da letra",
+   "gatilho_adr": "ADR-008",
+   "extras": {},
+   "citado_em": [
+    "ADR-008"
+   ]
+  },
+  {
+   "id": "DT-33",
+   "n": 33,
+   "estado": "aberto",
+   "quitacao": null,
+   "no_livro": true,
+   "debito_md": "A tabela ao vivo diz a origem de cada número (cenário, controle, calculado), não a fonte bibliográfica dele. As fontes dos cenários estão em comentários de `core/cenarios.ts` e no Atlas",
+   "modo_md": "quem lê a tabela precisa ir ao Atlas para saber de onde vem um número",
+   "prioridade": "baixa",
+   "prioridade_classe": "baixa",
+   "origem_md": "[ADR-008](/docs/adrs/ADR-008.md)",
+   "gatilho_md": "a fonte de cada parâmetro do cenário vir do catálogo de drivers, em vez de comentário em `core/cenarios.ts`",
+   "gatilho_adr": "ADR-008",
+   "extras": {},
+   "citado_em": [
+    "ADR-008"
    ]
   }
  ],

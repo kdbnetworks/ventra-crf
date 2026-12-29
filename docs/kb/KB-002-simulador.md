@@ -26,7 +26,8 @@ A estrutura de pastas abaixo é a da plataforma no padrão da casa (ADR-003). An
 | `resources/js/simulador/render/torax.test.ts` | O contrato do GLB (nomes, ossos, peças com pele, rótulos, volume por altura), a pose e a junção das cartilagens na CPT e no VR (`DT-02`). |
 | `resources/js/simulador/render/stage.ts` | Estúdio: fundo pêssego, chão com grelha, sombras VSM (4096, 2048 ou 1024 pelo nível), ambiente PMREM, MSAA do canvas, sem pós-processamento (`D-96`). Espera o tórax carregar. `pick()` diz o órgão sob um ponto, num quadro de 1×1 pixel com uma cor por órgão. Leva cerca de 2 ms. Adaptado do `cessna-shared/stage.js` do teardown (MIT). |
 | `tools/anatomia/` | O pipeline da página: `montar-torax.mjs <fontes> <glb>` monta o tórax do BodyParts3D e do HRA, com ossos, pesos, rótulos e volume por altura, e grava `relatorio.json`. Dependências próprias, com versões fixas; as fontes ficam fora do git, em `tools/anatomia/fontes/`. |
-| `resources/js/simulador/ui/console.ts` | Painéis desenhados em 1600×900 e presos às bordas da janela ([ADR-007](../adrs/ADR-007.md) `D-110`): estado e coluna de volumes, espirograma de 20 s, gases, cenários, controles (homem ou mulher, CAP. VITAL, PRÉ-O₂, PEEP e IDADE), TELA E VISTA com pictogramas, NESTA TELA (os botões de cada tela e os do órgão escolhido), SOBRE O CENÁRIO, curva P-V e mola dupla, a faixa do ECG com o controle FC, rótulos com guias e o cursor do tour. |
+| `resources/js/simulador/ui/console.ts` | Painéis desenhados em 1600×900 e presos às bordas da janela ([ADR-007](../adrs/ADR-007.md) `D-110`): estado e coluna de volumes, espirograma de 20 s, gases, cenários, controles (homem ou mulher, CAP. VITAL, PRÉ-O₂, PEEP e IDADE), TELA E VISTA com pictogramas, NESTA TELA (os botões de cada tela e os do órgão escolhido), SOBRE O CENÁRIO, curva P-V e mola dupla, a faixa do ECG com o controle FC, rótulos com guias, o cursor do tour e o botão TABELA AO VIVO. As cores de texto têm contraste de 4,5:1 ou mais ([ADR-008](../adrs/ADR-008.md) `D-130`). |
+| `resources/js/simulador/ui/tabela.ts` | A tabela ao vivo ([ADR-008](../adrs/ADR-008.md), `D-132`–`D-134`): a barra lateral colapsável com as 49 linhas do quadro em sete grupos, que abrem e fecham pelo título, a origem de cada uma, o seletor de tamanho (A, A+, A++) e o COPIAR. `linhas()` é pura; `tabela.test.ts` confere que as linhas são as mesmas em todo caso, cenário e manobra. |
 | `resources/js/simulador/ui/ecg.ts` | O ECG ilustrativo (`D-114`, `DT-31`): P, QRS e T somados de gaussianas, o QT pela FC e a sístole. `ecg.test.ts` confere o período, o pico do R e os limites da sístole de 40 a 180 bpm. |
 | `resources/js/simulador/app/live.ts` | A página: integra o modelo em tempo real (`L.step(dt, cmd)`), ocupa a janela inteira (`fit()`), câmera pela tela e pela vista com órbita e zoom, a escolha de órgão por clique, tiers de qualidade (`?q=0..2`), tour automático de 116 s (`SCRIPT`), retomada após 25 s sem mexer, teclas, `window.LIVE` para automação. |
 | `resources/js/simulador/main.ts` | Entrada: `runLive()`. |
@@ -143,6 +144,18 @@ Contra o `main`, carga a carga, com o tour rodando (duas rodadas, mediana de 4 s
 54 ms; nível 1, 13 e 15 ms contra 15 e 17 ms; nível 2, 15 e 12 ms contra 9 e 17 ms. A variação entre cargas é da
 mesma ordem que a diferença entre as páginas. No nível 0, a página nova custa cerca de metade. Os fatores de
 subida passaram a `UP_RATIO = [0, 2,1, 1,4]`.
+
+### 28/12/2026 · contraste, tabela ao vivo e tamanho do texto (ADR-008)
+
+No navegador do app, com a página offline gerada.
+
+- **Contraste.** O cinza das legendas passou de 3,0:1 para 6,4:1 contra o painel e de 2,6:1 para 5,5:1 contra o
+  fundo. A tabela de cores está na [ADR-008](../adrs/ADR-008.md) `D-130`.
+- **Varredura do DOM.** Em 1024×768, 1280×720, 1366×768, 1440×900, 1600×900, 1920×1080 e 2560×1080, com a tabela
+  recolhida e aberta nos três tamanhos: nenhum texto encosta em outro, sai da janela ou fica sob a tabela, e nenhuma
+  célula da tabela transborda.
+- **Letra maior no console.** Medida para decidir a `D-134`: com 10 % a mais, 56 colisões de texto em 1600×900;
+  com 20 %, 74.
 
 ### 28/12/2026 · o console na janela inteira (ADR-007)
 

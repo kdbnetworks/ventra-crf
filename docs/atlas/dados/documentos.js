@@ -53,6 +53,7 @@ ATLAS.registrar("documentos", {
     "ADR-005",
     "ADR-006",
     "ADR-007",
+    "ADR-008",
     "D-13",
     "D-16",
     "D-18",
@@ -71,6 +72,9 @@ ATLAS.registrar("documentos", {
     "D-114",
     "D-115",
     "D-116",
+    "D-130",
+    "D-132",
+    "D-134",
     "DT-01",
     "DT-02",
     "DT-08",
@@ -87,7 +91,7 @@ ATLAS.registrar("documentos", {
     "ADR-007",
     "KB-001"
    ],
-   "linhas": 228
+   "linhas": 241
   },
   {
    "id": "spec-drivers",

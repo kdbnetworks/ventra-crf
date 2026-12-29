@@ -25,6 +25,8 @@
 | `D-99`–`D-109` | — | ADR-006 | livres; não usados |
 | `D-110`–`D-118` | O console na janela inteira: telas, vistas e ferramentas | [ADR-007](adrs/ADR-007.md) | **ratificada 28/12/2026** |
 | `D-119`–`D-129` | — | ADR-007 | livres; não usados |
+| `D-130`–`D-134` | Legibilidade: contraste, tabela ao vivo e tamanho do texto | [ADR-008](adrs/ADR-008.md) | **proposta 28/12/2026**, implementada para revisão |
+| `D-135`–`D-139` | — | ADR-008 | livres; não usados |
 
 ## Revogadas
 
